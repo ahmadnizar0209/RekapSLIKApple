@@ -7,85 +7,88 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		B20000000000000000000043 /* AdsService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2000000000000000000002A /* AdsService.swift */; };
-		B20000000000000000000044 /* IOSPlatform.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2000000000000000000002B /* IOSPlatform.swift */; };
-		B20000000000000000000045 /* RekapSLIKiOSApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2000000000000000000002E /* RekapSLIKiOSApp.swift */; };
-		B20000000000000000000046 /* ExportResultScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2000000000000000000002F /* ExportResultScreen.swift */; };
-		B20000000000000000000047 /* FacilityEditSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000030 /* FacilityEditSheet.swift */; };
-		B20000000000000000000048 /* ProcessingScreenCompact.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000031 /* ProcessingScreenCompact.swift */; };
-		B20000000000000000000049 /* ReviewScreenCompact.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000032 /* ReviewScreenCompact.swift */; };
-		B2000000000000000000004A /* StartScreenCompact.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000033 /* StartScreenCompact.swift */; };
-		B2000000000000000000004B /* AppEnvironment.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000001 /* AppEnvironment.swift */; };
-		B2000000000000000000004C /* AppRouter.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000002 /* AppRouter.swift */; };
-		B2000000000000000000004D /* Messages.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000003 /* Messages.swift */; };
-		B2000000000000000000004E /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000004 /* Theme.swift */; };
-		B2000000000000000000004F /* SessionStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000006 /* SessionStore.swift */; };
-		B20000000000000000000050 /* SettingsStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000007 /* SettingsStore.swift */; };
-		B20000000000000000000051 /* EntitlementService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000009 /* EntitlementService.swift */; };
-		B20000000000000000000052 /* ExportService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2000000000000000000000A /* ExportService.swift */; };
-		B20000000000000000000053 /* ExportViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2000000000000000000000C /* ExportViewModel.swift */; };
-		B20000000000000000000054 /* ProcessingViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2000000000000000000000D /* ProcessingViewModel.swift */; };
-		B20000000000000000000055 /* ReviewViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2000000000000000000000E /* ReviewViewModel.swift */; };
-		B20000000000000000000056 /* SettingsViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2000000000000000000000F /* SettingsViewModel.swift */; };
-		B20000000000000000000057 /* StartViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000010 /* StartViewModel.swift */; };
-		B20000000000000000000058 /* CommonComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000012 /* CommonComponents.swift */; };
-		B20000000000000000000059 /* Dialogs.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000013 /* Dialogs.swift */; };
-		B2000000000000000000005A /* ExportResultCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000014 /* ExportResultCard.swift */; };
-		B2000000000000000000005B /* FacilityDetailPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000015 /* FacilityDetailPanel.swift */; };
-		B2000000000000000000005C /* ProcessingScreenWide.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000016 /* ProcessingScreenWide.swift */; };
-		B2000000000000000000005D /* ReviewScreenWide.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000017 /* ReviewScreenWide.swift */; };
-		B2000000000000000000005E /* StartScreenWide.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000018 /* StartScreenWide.swift */; };
-		B20000000000000000000060 /* SLIKEngine in Frameworks */ = {isa = PBXBuildFile; productRef = B20000000000000000000041 /* SLIKEngine */; };
-		B20000000000000000000061 /* GoogleMobileAds in Frameworks */ = {isa = PBXBuildFile; productRef = B20000000000000000000042 /* GoogleMobileAds */; };
-		B20000000000000000000063 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = B2000000000000000000001C /* Assets.xcassets */; };
-		B20000000000000000000064 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = B2000000000000000000001A /* Localizable.xcstrings */; };
-		B20000000000000000000065 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = B2000000000000000000002D /* PrivacyInfo.xcprivacy */; };
-		B2000000000000000000006B /* RSPDFReader.xpc in Embed XPC Services */ = {isa = PBXBuildFile; fileRef = B2000000000000000000003D /* RSPDFReader.xpc */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
-		B2000000000000000000006C /* PDFReaderXPCProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000026 /* PDFReaderXPCProtocol.swift */; };
-		B2000000000000000000006D /* MacPlatform.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2000000000000000000001F /* MacPlatform.swift */; };
-		B2000000000000000000006E /* RekapSLIKMacApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000021 /* RekapSLIKMacApp.swift */; };
-		B2000000000000000000006F /* WeeklyLimitPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000022 /* WeeklyLimitPanel.swift */; };
-		B20000000000000000000070 /* WeeklyLimitService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000023 /* WeeklyLimitService.swift */; };
-		B20000000000000000000071 /* AppEnvironment.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000001 /* AppEnvironment.swift */; };
-		B20000000000000000000072 /* AppRouter.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000002 /* AppRouter.swift */; };
-		B20000000000000000000073 /* Messages.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000003 /* Messages.swift */; };
-		B20000000000000000000074 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000004 /* Theme.swift */; };
-		B20000000000000000000075 /* SessionStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000006 /* SessionStore.swift */; };
-		B20000000000000000000076 /* SettingsStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000007 /* SettingsStore.swift */; };
-		B20000000000000000000077 /* EntitlementService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000009 /* EntitlementService.swift */; };
-		B20000000000000000000078 /* ExportService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2000000000000000000000A /* ExportService.swift */; };
-		B20000000000000000000079 /* ExportViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2000000000000000000000C /* ExportViewModel.swift */; };
-		B2000000000000000000007A /* ProcessingViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2000000000000000000000D /* ProcessingViewModel.swift */; };
-		B2000000000000000000007B /* ReviewViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2000000000000000000000E /* ReviewViewModel.swift */; };
-		B2000000000000000000007C /* SettingsViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2000000000000000000000F /* SettingsViewModel.swift */; };
-		B2000000000000000000007D /* StartViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000010 /* StartViewModel.swift */; };
-		B2000000000000000000007E /* CommonComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000012 /* CommonComponents.swift */; };
-		B2000000000000000000007F /* Dialogs.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000013 /* Dialogs.swift */; };
-		B20000000000000000000080 /* ExportResultCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000014 /* ExportResultCard.swift */; };
-		B20000000000000000000081 /* FacilityDetailPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000015 /* FacilityDetailPanel.swift */; };
-		B20000000000000000000082 /* ProcessingScreenWide.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000016 /* ProcessingScreenWide.swift */; };
-		B20000000000000000000083 /* ReviewScreenWide.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000017 /* ReviewScreenWide.swift */; };
-		B20000000000000000000084 /* StartScreenWide.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000018 /* StartScreenWide.swift */; };
-		B20000000000000000000086 /* SLIKEngine in Frameworks */ = {isa = PBXBuildFile; productRef = B2000000000000000000006A /* SLIKEngine */; };
-		B20000000000000000000088 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = B2000000000000000000001C /* Assets.xcassets */; };
-		B20000000000000000000089 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = B2000000000000000000001A /* Localizable.xcstrings */; };
-		B20000000000000000000092 /* PDFReaderXPCProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000026 /* PDFReaderXPCProtocol.swift */; };
-		B20000000000000000000093 /* RSPDFReaderService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000028 /* RSPDFReaderService.swift */; };
-		B20000000000000000000095 /* SLIKEngine in Frameworks */ = {isa = PBXBuildFile; productRef = B20000000000000000000091 /* SLIKEngine */; };
-		B2000000000000000000009B /* StoreAndExportTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000036 /* StoreAndExportTests.swift */; };
-		B2000000000000000000009C /* WeeklyLimitTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000037 /* WeeklyLimitTests.swift */; };
-		B2000000000000000000009F /* RekapSLIK.storekit in Resources */ = {isa = PBXBuildFile; fileRef = B2000000000000000000001B /* RekapSLIK.storekit */; };
+		B20000000000000000000045 /* AdsService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2000000000000000000002B /* AdsService.swift */; };
+		B20000000000000000000046 /* IOSPlatform.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2000000000000000000002C /* IOSPlatform.swift */; };
+		B20000000000000000000047 /* RekapSLIKiOSApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2000000000000000000002F /* RekapSLIKiOSApp.swift */; };
+		B20000000000000000000048 /* ExportResultScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000030 /* ExportResultScreen.swift */; };
+		B20000000000000000000049 /* FacilityEditSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000031 /* FacilityEditSheet.swift */; };
+		B2000000000000000000004A /* ProcessingScreenCompact.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000032 /* ProcessingScreenCompact.swift */; };
+		B2000000000000000000004B /* ReviewScreenCompact.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000033 /* ReviewScreenCompact.swift */; };
+		B2000000000000000000004C /* SettingsScreenCompact.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000034 /* SettingsScreenCompact.swift */; };
+		B2000000000000000000004D /* StartScreenCompact.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000035 /* StartScreenCompact.swift */; };
+		B2000000000000000000004E /* AppEnvironment.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000001 /* AppEnvironment.swift */; };
+		B2000000000000000000004F /* AppRouter.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000002 /* AppRouter.swift */; };
+		B20000000000000000000050 /* Messages.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000003 /* Messages.swift */; };
+		B20000000000000000000051 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000004 /* Theme.swift */; };
+		B20000000000000000000052 /* SessionStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000006 /* SessionStore.swift */; };
+		B20000000000000000000053 /* SettingsStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000007 /* SettingsStore.swift */; };
+		B20000000000000000000054 /* EntitlementService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000009 /* EntitlementService.swift */; };
+		B20000000000000000000055 /* ExportService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2000000000000000000000A /* ExportService.swift */; };
+		B20000000000000000000056 /* ExportViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2000000000000000000000C /* ExportViewModel.swift */; };
+		B20000000000000000000057 /* ProcessingViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2000000000000000000000D /* ProcessingViewModel.swift */; };
+		B20000000000000000000058 /* ReviewViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2000000000000000000000E /* ReviewViewModel.swift */; };
+		B20000000000000000000059 /* SettingsViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2000000000000000000000F /* SettingsViewModel.swift */; };
+		B2000000000000000000005A /* StartViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000010 /* StartViewModel.swift */; };
+		B2000000000000000000005B /* CommonComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000012 /* CommonComponents.swift */; };
+		B2000000000000000000005C /* Dialogs.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000013 /* Dialogs.swift */; };
+		B2000000000000000000005D /* ExportResultCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000014 /* ExportResultCard.swift */; };
+		B2000000000000000000005E /* FacilityDetailPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000015 /* FacilityDetailPanel.swift */; };
+		B2000000000000000000005F /* ProcessingScreenWide.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000016 /* ProcessingScreenWide.swift */; };
+		B20000000000000000000060 /* ReviewScreenWide.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000017 /* ReviewScreenWide.swift */; };
+		B20000000000000000000061 /* SettingsWindowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000018 /* SettingsWindowView.swift */; };
+		B20000000000000000000062 /* StartScreenWide.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000019 /* StartScreenWide.swift */; };
+		B20000000000000000000064 /* SLIKEngine in Frameworks */ = {isa = PBXBuildFile; productRef = B20000000000000000000043 /* SLIKEngine */; };
+		B20000000000000000000065 /* GoogleMobileAds in Frameworks */ = {isa = PBXBuildFile; productRef = B20000000000000000000044 /* GoogleMobileAds */; };
+		B20000000000000000000067 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = B2000000000000000000001D /* Assets.xcassets */; };
+		B20000000000000000000068 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = B2000000000000000000001B /* Localizable.xcstrings */; };
+		B20000000000000000000069 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = B2000000000000000000002E /* PrivacyInfo.xcprivacy */; };
+		B2000000000000000000006F /* RSPDFReader.xpc in Embed XPC Services */ = {isa = PBXBuildFile; fileRef = B2000000000000000000003F /* RSPDFReader.xpc */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		B20000000000000000000070 /* PDFReaderXPCProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000027 /* PDFReaderXPCProtocol.swift */; };
+		B20000000000000000000071 /* MacPlatform.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000020 /* MacPlatform.swift */; };
+		B20000000000000000000072 /* RekapSLIKMacApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000022 /* RekapSLIKMacApp.swift */; };
+		B20000000000000000000073 /* WeeklyLimitPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000023 /* WeeklyLimitPanel.swift */; };
+		B20000000000000000000074 /* WeeklyLimitService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000024 /* WeeklyLimitService.swift */; };
+		B20000000000000000000075 /* AppEnvironment.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000001 /* AppEnvironment.swift */; };
+		B20000000000000000000076 /* AppRouter.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000002 /* AppRouter.swift */; };
+		B20000000000000000000077 /* Messages.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000003 /* Messages.swift */; };
+		B20000000000000000000078 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000004 /* Theme.swift */; };
+		B20000000000000000000079 /* SessionStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000006 /* SessionStore.swift */; };
+		B2000000000000000000007A /* SettingsStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000007 /* SettingsStore.swift */; };
+		B2000000000000000000007B /* EntitlementService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000009 /* EntitlementService.swift */; };
+		B2000000000000000000007C /* ExportService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2000000000000000000000A /* ExportService.swift */; };
+		B2000000000000000000007D /* ExportViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2000000000000000000000C /* ExportViewModel.swift */; };
+		B2000000000000000000007E /* ProcessingViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2000000000000000000000D /* ProcessingViewModel.swift */; };
+		B2000000000000000000007F /* ReviewViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2000000000000000000000E /* ReviewViewModel.swift */; };
+		B20000000000000000000080 /* SettingsViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2000000000000000000000F /* SettingsViewModel.swift */; };
+		B20000000000000000000081 /* StartViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000010 /* StartViewModel.swift */; };
+		B20000000000000000000082 /* CommonComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000012 /* CommonComponents.swift */; };
+		B20000000000000000000083 /* Dialogs.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000013 /* Dialogs.swift */; };
+		B20000000000000000000084 /* ExportResultCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000014 /* ExportResultCard.swift */; };
+		B20000000000000000000085 /* FacilityDetailPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000015 /* FacilityDetailPanel.swift */; };
+		B20000000000000000000086 /* ProcessingScreenWide.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000016 /* ProcessingScreenWide.swift */; };
+		B20000000000000000000087 /* ReviewScreenWide.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000017 /* ReviewScreenWide.swift */; };
+		B20000000000000000000088 /* SettingsWindowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000018 /* SettingsWindowView.swift */; };
+		B20000000000000000000089 /* StartScreenWide.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000019 /* StartScreenWide.swift */; };
+		B2000000000000000000008B /* SLIKEngine in Frameworks */ = {isa = PBXBuildFile; productRef = B2000000000000000000006E /* SLIKEngine */; };
+		B2000000000000000000008D /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = B2000000000000000000001D /* Assets.xcassets */; };
+		B2000000000000000000008E /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = B2000000000000000000001B /* Localizable.xcstrings */; };
+		B20000000000000000000097 /* PDFReaderXPCProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000027 /* PDFReaderXPCProtocol.swift */; };
+		B20000000000000000000098 /* RSPDFReaderService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000029 /* RSPDFReaderService.swift */; };
+		B2000000000000000000009A /* SLIKEngine in Frameworks */ = {isa = PBXBuildFile; productRef = B20000000000000000000096 /* SLIKEngine */; };
+		B200000000000000000000A0 /* StoreAndExportTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000038 /* StoreAndExportTests.swift */; };
+		B200000000000000000000A1 /* WeeklyLimitTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000039 /* WeeklyLimitTests.swift */; };
+		B200000000000000000000A4 /* RekapSLIK.storekit in Resources */ = {isa = PBXBuildFile; fileRef = B2000000000000000000001C /* RekapSLIK.storekit */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
-		B2000000000000000000008F /* PBXContainerItemProxy */ = {
+		B20000000000000000000094 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = A10000000000000000000051 /* Project object */;
 			proxyType = 1;
 			remoteGlobalIDString = C10000000000000000000042;
 			remoteInfo = "RSPDFReader";
 		};
-		B200000000000000000000A4 /* PBXContainerItemProxy */ = {
+		B200000000000000000000A9 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = A10000000000000000000051 /* Project object */;
 			proxyType = 1;
@@ -95,14 +98,14 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
-		B2000000000000000000008B /* Embed XPC Services */ = {
+		B20000000000000000000090 /* Embed XPC Services */ = {
 			isa = PBXCopyFilesBuildPhase;
 			buildActionMask = 2147483647;
 			dstPath = "$(CONTENTS_FOLDER_PATH)/XPCServices";
 			dstSubfolderSpec = 16;
 			name = "Embed XPC Services";
 			files = (
-				B2000000000000000000006B,
+				B2000000000000000000006F,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -128,65 +131,67 @@
 		B20000000000000000000015 /* FacilityDetailPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "FacilityDetailPanel.swift"; sourceTree = "<group>"; };
 		B20000000000000000000016 /* ProcessingScreenWide.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ProcessingScreenWide.swift"; sourceTree = "<group>"; };
 		B20000000000000000000017 /* ReviewScreenWide.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ReviewScreenWide.swift"; sourceTree = "<group>"; };
-		B20000000000000000000018 /* StartScreenWide.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "StartScreenWide.swift"; sourceTree = "<group>"; };
-		B2000000000000000000001A /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = "Localizable.xcstrings"; sourceTree = "<group>"; };
-		B2000000000000000000001B /* RekapSLIK.storekit */ = {isa = PBXFileReference; lastKnownFileType = text; path = "RekapSLIK.storekit"; sourceTree = "<group>"; };
-		B2000000000000000000001C /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "Assets.xcassets"; sourceTree = "<group>"; };
-		B2000000000000000000001F /* MacPlatform.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MacPlatform.swift"; sourceTree = "<group>"; };
-		B20000000000000000000020 /* RekapSLIK-macOS.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = "RekapSLIK-macOS.entitlements"; sourceTree = "<group>"; };
-		B20000000000000000000021 /* RekapSLIKMacApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "RekapSLIKMacApp.swift"; sourceTree = "<group>"; };
-		B20000000000000000000022 /* WeeklyLimitPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "WeeklyLimitPanel.swift"; sourceTree = "<group>"; };
-		B20000000000000000000023 /* WeeklyLimitService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "WeeklyLimitService.swift"; sourceTree = "<group>"; };
-		B20000000000000000000025 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "Info.plist"; sourceTree = "<group>"; };
-		B20000000000000000000026 /* PDFReaderXPCProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PDFReaderXPCProtocol.swift"; sourceTree = "<group>"; };
-		B20000000000000000000027 /* RSPDFReader.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = "RSPDFReader.entitlements"; sourceTree = "<group>"; };
-		B20000000000000000000028 /* RSPDFReaderService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "RSPDFReaderService.swift"; sourceTree = "<group>"; };
-		B2000000000000000000002A /* AdsService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AdsService.swift"; sourceTree = "<group>"; };
-		B2000000000000000000002B /* IOSPlatform.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "IOSPlatform.swift"; sourceTree = "<group>"; };
-		B2000000000000000000002C /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "Info.plist"; sourceTree = "<group>"; };
-		B2000000000000000000002D /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = "PrivacyInfo.xcprivacy"; sourceTree = "<group>"; };
-		B2000000000000000000002E /* RekapSLIKiOSApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "RekapSLIKiOSApp.swift"; sourceTree = "<group>"; };
-		B2000000000000000000002F /* ExportResultScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ExportResultScreen.swift"; sourceTree = "<group>"; };
-		B20000000000000000000030 /* FacilityEditSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "FacilityEditSheet.swift"; sourceTree = "<group>"; };
-		B20000000000000000000031 /* ProcessingScreenCompact.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ProcessingScreenCompact.swift"; sourceTree = "<group>"; };
-		B20000000000000000000032 /* ReviewScreenCompact.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ReviewScreenCompact.swift"; sourceTree = "<group>"; };
-		B20000000000000000000033 /* StartScreenCompact.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "StartScreenCompact.swift"; sourceTree = "<group>"; };
-		B20000000000000000000036 /* StoreAndExportTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "StoreAndExportTests.swift"; sourceTree = "<group>"; };
-		B20000000000000000000037 /* WeeklyLimitTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "WeeklyLimitTests.swift"; sourceTree = "<group>"; };
-		B20000000000000000000039 /* SLIKEngine */ = {isa = PBXFileReference; lastKnownFileType = wrapper; path = SLIKEngine; sourceTree = "<group>"; };
-		B2000000000000000000003B /* RekapSLIK.app */ = {isa = PBXFileReference; explicitFileType = "wrapper.application"; includeInIndex = 0; path = "RekapSLIK.app"; sourceTree = BUILT_PRODUCTS_DIR; };
-		B2000000000000000000003C /* RekapSLIK.app */ = {isa = PBXFileReference; explicitFileType = "wrapper.application"; includeInIndex = 0; path = "RekapSLIK.app"; sourceTree = BUILT_PRODUCTS_DIR; };
-		B2000000000000000000003D /* RSPDFReader.xpc */ = {isa = PBXFileReference; explicitFileType = "wrapper.xpc-service"; includeInIndex = 0; path = "RSPDFReader.xpc"; sourceTree = BUILT_PRODUCTS_DIR; };
-		B2000000000000000000003E /* RekapSLIKTests.xctest */ = {isa = PBXFileReference; explicitFileType = "wrapper.cfbundle"; includeInIndex = 0; path = "RekapSLIKTests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
+		B20000000000000000000018 /* SettingsWindowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SettingsWindowView.swift"; sourceTree = "<group>"; };
+		B20000000000000000000019 /* StartScreenWide.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "StartScreenWide.swift"; sourceTree = "<group>"; };
+		B2000000000000000000001B /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = "Localizable.xcstrings"; sourceTree = "<group>"; };
+		B2000000000000000000001C /* RekapSLIK.storekit */ = {isa = PBXFileReference; lastKnownFileType = text; path = "RekapSLIK.storekit"; sourceTree = "<group>"; };
+		B2000000000000000000001D /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "Assets.xcassets"; sourceTree = "<group>"; };
+		B20000000000000000000020 /* MacPlatform.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MacPlatform.swift"; sourceTree = "<group>"; };
+		B20000000000000000000021 /* RekapSLIK-macOS.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = "RekapSLIK-macOS.entitlements"; sourceTree = "<group>"; };
+		B20000000000000000000022 /* RekapSLIKMacApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "RekapSLIKMacApp.swift"; sourceTree = "<group>"; };
+		B20000000000000000000023 /* WeeklyLimitPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "WeeklyLimitPanel.swift"; sourceTree = "<group>"; };
+		B20000000000000000000024 /* WeeklyLimitService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "WeeklyLimitService.swift"; sourceTree = "<group>"; };
+		B20000000000000000000026 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "Info.plist"; sourceTree = "<group>"; };
+		B20000000000000000000027 /* PDFReaderXPCProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PDFReaderXPCProtocol.swift"; sourceTree = "<group>"; };
+		B20000000000000000000028 /* RSPDFReader.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = "RSPDFReader.entitlements"; sourceTree = "<group>"; };
+		B20000000000000000000029 /* RSPDFReaderService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "RSPDFReaderService.swift"; sourceTree = "<group>"; };
+		B2000000000000000000002B /* AdsService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AdsService.swift"; sourceTree = "<group>"; };
+		B2000000000000000000002C /* IOSPlatform.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "IOSPlatform.swift"; sourceTree = "<group>"; };
+		B2000000000000000000002D /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "Info.plist"; sourceTree = "<group>"; };
+		B2000000000000000000002E /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = "PrivacyInfo.xcprivacy"; sourceTree = "<group>"; };
+		B2000000000000000000002F /* RekapSLIKiOSApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "RekapSLIKiOSApp.swift"; sourceTree = "<group>"; };
+		B20000000000000000000030 /* ExportResultScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ExportResultScreen.swift"; sourceTree = "<group>"; };
+		B20000000000000000000031 /* FacilityEditSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "FacilityEditSheet.swift"; sourceTree = "<group>"; };
+		B20000000000000000000032 /* ProcessingScreenCompact.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ProcessingScreenCompact.swift"; sourceTree = "<group>"; };
+		B20000000000000000000033 /* ReviewScreenCompact.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ReviewScreenCompact.swift"; sourceTree = "<group>"; };
+		B20000000000000000000034 /* SettingsScreenCompact.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SettingsScreenCompact.swift"; sourceTree = "<group>"; };
+		B20000000000000000000035 /* StartScreenCompact.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "StartScreenCompact.swift"; sourceTree = "<group>"; };
+		B20000000000000000000038 /* StoreAndExportTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "StoreAndExportTests.swift"; sourceTree = "<group>"; };
+		B20000000000000000000039 /* WeeklyLimitTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "WeeklyLimitTests.swift"; sourceTree = "<group>"; };
+		B2000000000000000000003B /* SLIKEngine */ = {isa = PBXFileReference; lastKnownFileType = wrapper; path = SLIKEngine; sourceTree = "<group>"; };
+		B2000000000000000000003D /* RekapSLIK.app */ = {isa = PBXFileReference; explicitFileType = "wrapper.application"; includeInIndex = 0; path = "RekapSLIK.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		B2000000000000000000003E /* RekapSLIK.app */ = {isa = PBXFileReference; explicitFileType = "wrapper.application"; includeInIndex = 0; path = "RekapSLIK.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		B2000000000000000000003F /* RSPDFReader.xpc */ = {isa = PBXFileReference; explicitFileType = "wrapper.xpc-service"; includeInIndex = 0; path = "RSPDFReader.xpc"; sourceTree = BUILT_PRODUCTS_DIR; };
+		B20000000000000000000040 /* RekapSLIKTests.xctest */ = {isa = PBXFileReference; explicitFileType = "wrapper.cfbundle"; includeInIndex = 0; path = "RekapSLIKTests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
-		B20000000000000000000062 /* Frameworks */ = {
+		B20000000000000000000066 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				B20000000000000000000060,
-				B20000000000000000000061,
+				B20000000000000000000064,
+				B20000000000000000000065,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		B20000000000000000000087 /* Frameworks */ = {
+		B2000000000000000000008C /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				B20000000000000000000086,
+				B2000000000000000000008B,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		B20000000000000000000096 /* Frameworks */ = {
+		B2000000000000000000009B /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				B20000000000000000000095,
+				B2000000000000000000009A,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		B2000000000000000000009E /* Frameworks */ = {
+		B200000000000000000000A3 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -233,7 +238,7 @@
 			);
 			path = "ViewModels"; sourceTree = "<group>";
 		};
-		B20000000000000000000019 /* Views */ = {
+		B2000000000000000000001A /* Views */ = {
 			isa = PBXGroup;
 			children = (
 				B20000000000000000000012 /* CommonComponents.swift */,
@@ -242,109 +247,111 @@
 				B20000000000000000000015 /* FacilityDetailPanel.swift */,
 				B20000000000000000000016 /* ProcessingScreenWide.swift */,
 				B20000000000000000000017 /* ReviewScreenWide.swift */,
-				B20000000000000000000018 /* StartScreenWide.swift */,
+				B20000000000000000000018 /* SettingsWindowView.swift */,
+				B20000000000000000000019 /* StartScreenWide.swift */,
 			);
 			path = "Views"; sourceTree = "<group>";
 		};
-		B2000000000000000000001D /* Resources */ = {
+		B2000000000000000000001E /* Resources */ = {
 			isa = PBXGroup;
 			children = (
-				B2000000000000000000001A /* Localizable.xcstrings */,
-				B2000000000000000000001B /* RekapSLIK.storekit */,
-				B2000000000000000000001C /* Assets.xcassets */,
+				B2000000000000000000001B /* Localizable.xcstrings */,
+				B2000000000000000000001C /* RekapSLIK.storekit */,
+				B2000000000000000000001D /* Assets.xcassets */,
 			);
 			path = "Resources"; sourceTree = "<group>";
 		};
-		B2000000000000000000001E /* Shared */ = {
+		B2000000000000000000001F /* Shared */ = {
 			isa = PBXGroup;
 			children = (
 				B20000000000000000000005 /* App */,
 				B20000000000000000000008 /* Models */,
 				B2000000000000000000000B /* Services */,
 				B20000000000000000000011 /* ViewModels */,
-				B20000000000000000000019 /* Views */,
-				B2000000000000000000001D /* Resources */,
+				B2000000000000000000001A /* Views */,
+				B2000000000000000000001E /* Resources */,
 			);
 			path = "Shared"; sourceTree = "<group>";
 		};
-		B20000000000000000000024 /* RekapSLIK-macOS */ = {
+		B20000000000000000000025 /* RekapSLIK-macOS */ = {
 			isa = PBXGroup;
 			children = (
-				B2000000000000000000001F /* MacPlatform.swift */,
-				B20000000000000000000020 /* RekapSLIK-macOS.entitlements */,
-				B20000000000000000000021 /* RekapSLIKMacApp.swift */,
-				B20000000000000000000022 /* WeeklyLimitPanel.swift */,
-				B20000000000000000000023 /* WeeklyLimitService.swift */,
+				B20000000000000000000020 /* MacPlatform.swift */,
+				B20000000000000000000021 /* RekapSLIK-macOS.entitlements */,
+				B20000000000000000000022 /* RekapSLIKMacApp.swift */,
+				B20000000000000000000023 /* WeeklyLimitPanel.swift */,
+				B20000000000000000000024 /* WeeklyLimitService.swift */,
 			);
 			path = "RekapSLIK-macOS"; sourceTree = "<group>";
 		};
-		B20000000000000000000029 /* RSPDFReader */ = {
+		B2000000000000000000002A /* RSPDFReader */ = {
 			isa = PBXGroup;
 			children = (
-				B20000000000000000000025 /* Info.plist */,
-				B20000000000000000000026 /* PDFReaderXPCProtocol.swift */,
-				B20000000000000000000027 /* RSPDFReader.entitlements */,
-				B20000000000000000000028 /* RSPDFReaderService.swift */,
+				B20000000000000000000026 /* Info.plist */,
+				B20000000000000000000027 /* PDFReaderXPCProtocol.swift */,
+				B20000000000000000000028 /* RSPDFReader.entitlements */,
+				B20000000000000000000029 /* RSPDFReaderService.swift */,
 			);
 			path = "RSPDFReader"; sourceTree = "<group>";
 		};
-		B20000000000000000000034 /* Views */ = {
+		B20000000000000000000036 /* Views */ = {
 			isa = PBXGroup;
 			children = (
-				B2000000000000000000002F /* ExportResultScreen.swift */,
-				B20000000000000000000030 /* FacilityEditSheet.swift */,
-				B20000000000000000000031 /* ProcessingScreenCompact.swift */,
-				B20000000000000000000032 /* ReviewScreenCompact.swift */,
-				B20000000000000000000033 /* StartScreenCompact.swift */,
+				B20000000000000000000030 /* ExportResultScreen.swift */,
+				B20000000000000000000031 /* FacilityEditSheet.swift */,
+				B20000000000000000000032 /* ProcessingScreenCompact.swift */,
+				B20000000000000000000033 /* ReviewScreenCompact.swift */,
+				B20000000000000000000034 /* SettingsScreenCompact.swift */,
+				B20000000000000000000035 /* StartScreenCompact.swift */,
 			);
 			path = "Views"; sourceTree = "<group>";
 		};
-		B20000000000000000000035 /* RekapSLIK-iOS */ = {
+		B20000000000000000000037 /* RekapSLIK-iOS */ = {
 			isa = PBXGroup;
 			children = (
-				B2000000000000000000002A /* AdsService.swift */,
-				B2000000000000000000002B /* IOSPlatform.swift */,
-				B2000000000000000000002C /* Info.plist */,
-				B2000000000000000000002D /* PrivacyInfo.xcprivacy */,
-				B2000000000000000000002E /* RekapSLIKiOSApp.swift */,
-				B20000000000000000000034 /* Views */,
+				B2000000000000000000002B /* AdsService.swift */,
+				B2000000000000000000002C /* IOSPlatform.swift */,
+				B2000000000000000000002D /* Info.plist */,
+				B2000000000000000000002E /* PrivacyInfo.xcprivacy */,
+				B2000000000000000000002F /* RekapSLIKiOSApp.swift */,
+				B20000000000000000000036 /* Views */,
 			);
 			path = "RekapSLIK-iOS"; sourceTree = "<group>";
 		};
-		B20000000000000000000038 /* RekapSLIKTests */ = {
+		B2000000000000000000003A /* RekapSLIKTests */ = {
 			isa = PBXGroup;
 			children = (
-				B20000000000000000000036 /* StoreAndExportTests.swift */,
-				B20000000000000000000037 /* WeeklyLimitTests.swift */,
+				B20000000000000000000038 /* StoreAndExportTests.swift */,
+				B20000000000000000000039 /* WeeklyLimitTests.swift */,
 			);
 			path = "RekapSLIKTests"; sourceTree = "<group>";
 		};
-		B2000000000000000000003A /* Packages */ = {
+		B2000000000000000000003C /* Packages */ = {
 			isa = PBXGroup;
 			children = (
-				B20000000000000000000039 /* SLIKEngine */,
+				B2000000000000000000003B /* SLIKEngine */,
 			);
 			path = "Packages"; sourceTree = "<group>";
 		};
 		A10000000000000000000032 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				B2000000000000000000003B /* RekapSLIK.app */,
-				B2000000000000000000003C /* RekapSLIK.app */,
-				B2000000000000000000003D /* RSPDFReader.xpc */,
-				B2000000000000000000003E /* RekapSLIKTests.xctest */,
+				B2000000000000000000003D /* RekapSLIK.app */,
+				B2000000000000000000003E /* RekapSLIK.app */,
+				B2000000000000000000003F /* RSPDFReader.xpc */,
+				B20000000000000000000040 /* RekapSLIKTests.xctest */,
 			);
 			name = "Products"; sourceTree = "<group>";
 		};
 		A10000000000000000000031 = {
 			isa = PBXGroup;
 			children = (
-				B2000000000000000000001E /* Shared */,
-				B20000000000000000000035 /* RekapSLIK-iOS */,
-				B20000000000000000000024 /* RekapSLIK-macOS */,
-				B20000000000000000000029 /* RSPDFReader */,
-				B20000000000000000000038 /* RekapSLIKTests */,
-				B2000000000000000000003A /* Packages */,
+				B2000000000000000000001F /* Shared */,
+				B20000000000000000000037 /* RekapSLIK-iOS */,
+				B20000000000000000000025 /* RekapSLIK-macOS */,
+				B2000000000000000000002A /* RSPDFReader */,
+				B2000000000000000000003A /* RekapSLIKTests */,
+				B2000000000000000000003C /* Packages */,
 				A10000000000000000000032 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -354,11 +361,11 @@
 /* Begin PBXNativeTarget section */
 		A10000000000000000000041 /* RekapSLIK */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = B20000000000000000000069;
+			buildConfigurationList = B2000000000000000000006D;
 			buildPhases = (
-				B2000000000000000000005F,
-				B20000000000000000000062,
+				B20000000000000000000063,
 				B20000000000000000000066,
+				B2000000000000000000006A,
 			);
 			buildRules = (
 			);
@@ -366,42 +373,42 @@
 			);
 			name = "RekapSLIK";
 			packageProductDependencies = (
-				B20000000000000000000041,
-				B20000000000000000000042,
+				B20000000000000000000043,
+				B20000000000000000000044,
 			);
 			productName = "RekapSLIK";
-			productReference = B2000000000000000000003B /* RekapSLIK.app */;
+			productReference = B2000000000000000000003D /* RekapSLIK.app */;
 			productType = "com.apple.product-type.application";
 		};
 		C10000000000000000000041 /* RekapSLIK-macOS */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = B2000000000000000000008E;
+			buildConfigurationList = B20000000000000000000093;
 			buildPhases = (
-				B20000000000000000000085,
-				B20000000000000000000087,
 				B2000000000000000000008A,
-				B2000000000000000000008B,
+				B2000000000000000000008C,
+				B2000000000000000000008F,
+				B20000000000000000000090,
 			);
 			buildRules = (
 			);
 			dependencies = (
-				B20000000000000000000090,
+				B20000000000000000000095,
 			);
 			name = "RekapSLIK-macOS";
 			packageProductDependencies = (
-				B2000000000000000000006A,
+				B2000000000000000000006E,
 			);
 			productName = "RekapSLIK-macOS";
-			productReference = B2000000000000000000003C /* RekapSLIK.app */;
+			productReference = B2000000000000000000003E /* RekapSLIK.app */;
 			productType = "com.apple.product-type.application";
 		};
 		C10000000000000000000042 /* RSPDFReader */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = B2000000000000000000009A;
+			buildConfigurationList = B2000000000000000000009F;
 			buildPhases = (
-				B20000000000000000000094,
-				B20000000000000000000096,
-				B20000000000000000000097,
+				B20000000000000000000099,
+				B2000000000000000000009B,
+				B2000000000000000000009C,
 			);
 			buildRules = (
 			);
@@ -409,30 +416,30 @@
 			);
 			name = "RSPDFReader";
 			packageProductDependencies = (
-				B20000000000000000000091,
+				B20000000000000000000096,
 			);
 			productName = "RSPDFReader";
-			productReference = B2000000000000000000003D /* RSPDFReader.xpc */;
+			productReference = B2000000000000000000003F /* RSPDFReader.xpc */;
 			productType = "com.apple.product-type.xpc-service";
 		};
 		C10000000000000000000043 /* RekapSLIKTests */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = B200000000000000000000A3;
+			buildConfigurationList = B200000000000000000000A8;
 			buildPhases = (
-				B2000000000000000000009D,
-				B2000000000000000000009E,
-				B200000000000000000000A0,
+				B200000000000000000000A2,
+				B200000000000000000000A3,
+				B200000000000000000000A5,
 			);
 			buildRules = (
 			);
 			dependencies = (
-				B200000000000000000000A5,
+				B200000000000000000000AA,
 			);
 			name = "RekapSLIKTests";
 			packageProductDependencies = (
 			);
 			productName = "RekapSLIKTests";
-			productReference = B2000000000000000000003E /* RekapSLIKTests.xctest */;
+			productReference = B20000000000000000000040 /* RekapSLIKTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
 		};
 /* End PBXNativeTarget section */
@@ -459,7 +466,7 @@
 					};
 				};
 			};
-			buildConfigurationList = B200000000000000000000A8;
+			buildConfigurationList = B200000000000000000000AD;
 			compatibilityVersion = "Xcode 14.0";
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
@@ -470,8 +477,8 @@
 			);
 			mainGroup = A10000000000000000000031;
 			packageReferences = (
-				B2000000000000000000003F,
-				B20000000000000000000040,
+				B20000000000000000000041,
+				B20000000000000000000042,
 			);
 			productRefGroup = A10000000000000000000032 /* Products */;
 			projectDirPath = "";
@@ -486,49 +493,47 @@
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
-		B20000000000000000000066 /* Resources */ = {
+		B2000000000000000000006A /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				B20000000000000000000063,
-				B20000000000000000000064,
-				B20000000000000000000065,
+				B20000000000000000000067,
+				B20000000000000000000068,
+				B20000000000000000000069,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		B2000000000000000000008A /* Resources */ = {
+		B2000000000000000000008F /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				B20000000000000000000088,
-				B20000000000000000000089,
+				B2000000000000000000008D,
+				B2000000000000000000008E,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		B20000000000000000000097 /* Resources */ = {
+		B2000000000000000000009C /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		B200000000000000000000A0 /* Resources */ = {
+		B200000000000000000000A5 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				B2000000000000000000009F,
+				B200000000000000000000A4,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
-		B2000000000000000000005F /* Sources */ = {
+		B20000000000000000000063 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				B20000000000000000000043,
-				B20000000000000000000044,
 				B20000000000000000000045,
 				B20000000000000000000046,
 				B20000000000000000000047,
@@ -555,17 +560,17 @@
 				B2000000000000000000005C,
 				B2000000000000000000005D,
 				B2000000000000000000005E,
+				B2000000000000000000005F,
+				B20000000000000000000060,
+				B20000000000000000000061,
+				B20000000000000000000062,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		B20000000000000000000085 /* Sources */ = {
+		B2000000000000000000008A /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				B2000000000000000000006C,
-				B2000000000000000000006D,
-				B2000000000000000000006E,
-				B2000000000000000000006F,
 				B20000000000000000000070,
 				B20000000000000000000071,
 				B20000000000000000000072,
@@ -587,44 +592,49 @@
 				B20000000000000000000082,
 				B20000000000000000000083,
 				B20000000000000000000084,
+				B20000000000000000000085,
+				B20000000000000000000086,
+				B20000000000000000000087,
+				B20000000000000000000088,
+				B20000000000000000000089,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		B20000000000000000000094 /* Sources */ = {
+		B20000000000000000000099 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				B20000000000000000000092,
-				B20000000000000000000093,
+				B20000000000000000000097,
+				B20000000000000000000098,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		B2000000000000000000009D /* Sources */ = {
+		B200000000000000000000A2 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				B2000000000000000000009B,
-				B2000000000000000000009C,
+				B200000000000000000000A0,
+				B200000000000000000000A1,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
-		B20000000000000000000090 /* PBXTargetDependency */ = {
+		B20000000000000000000095 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = C10000000000000000000042 /* RSPDFReader */;
-			targetProxy = B2000000000000000000008F /* PBXContainerItemProxy */;
+			targetProxy = B20000000000000000000094 /* PBXContainerItemProxy */;
 		};
-		B200000000000000000000A5 /* PBXTargetDependency */ = {
+		B200000000000000000000AA /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = C10000000000000000000041 /* RekapSLIK-macOS */;
-			targetProxy = B200000000000000000000A4 /* PBXContainerItemProxy */;
+			targetProxy = B200000000000000000000A9 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
-		B20000000000000000000067 /* Debug */ = {
+		B2000000000000000000006B /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
@@ -657,7 +667,7 @@
 			};
 			name = Debug;
 		};
-		B20000000000000000000068 /* Release */ = {
+		B2000000000000000000006C /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
@@ -690,7 +700,7 @@
 			};
 			name = Release;
 		};
-		B2000000000000000000008C /* Debug */ = {
+		B20000000000000000000091 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
@@ -721,7 +731,7 @@
 			};
 			name = Debug;
 		};
-		B2000000000000000000008D /* Release */ = {
+		B20000000000000000000092 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
@@ -752,7 +762,7 @@
 			};
 			name = Release;
 		};
-		B20000000000000000000098 /* Debug */ = {
+		B2000000000000000000009D /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = RSPDFReader/RSPDFReader.entitlements;
@@ -779,7 +789,7 @@
 			};
 			name = Debug;
 		};
-		B20000000000000000000099 /* Release */ = {
+		B2000000000000000000009E /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = RSPDFReader/RSPDFReader.entitlements;
@@ -803,50 +813,50 @@
 				SUPPORTED_PLATFORMS = macosx;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 6.0;
-			};
-			name = Release;
-		};
-		B200000000000000000000A1 /* Debug */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				BUNDLE_LOADER = "$(TEST_HOST)";
-				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = 6VFKBK7NT7;
-				GENERATE_INFOPLIST_FILE = YES;
-				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.AhmadNizarHidayat.RekapSLIK.mac.tests;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SDKROOT = macosx;
-				SUPPORTED_PLATFORMS = macosx;
-				SWIFT_EMIT_LOC_STRINGS = YES;
-				SWIFT_VERSION = 6.0;
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/RekapSLIK.app/Contents/MacOS/RekapSLIK";
-			};
-			name = Debug;
-		};
-		B200000000000000000000A2 /* Release */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				BUNDLE_LOADER = "$(TEST_HOST)";
-				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = 6VFKBK7NT7;
-				GENERATE_INFOPLIST_FILE = YES;
-				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.AhmadNizarHidayat.RekapSLIK.mac.tests;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SDKROOT = macosx;
-				SUPPORTED_PLATFORMS = macosx;
-				SWIFT_EMIT_LOC_STRINGS = YES;
-				SWIFT_VERSION = 6.0;
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/RekapSLIK.app/Contents/MacOS/RekapSLIK";
 			};
 			name = Release;
 		};
 		B200000000000000000000A6 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 6VFKBK7NT7;
+				GENERATE_INFOPLIST_FILE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.AhmadNizarHidayat.RekapSLIK.mac.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SUPPORTED_PLATFORMS = macosx;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 6.0;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/RekapSLIK.app/Contents/MacOS/RekapSLIK";
+			};
+			name = Debug;
+		};
+		B200000000000000000000A7 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 6VFKBK7NT7;
+				GENERATE_INFOPLIST_FILE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.AhmadNizarHidayat.RekapSLIK.mac.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SUPPORTED_PLATFORMS = macosx;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 6.0;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/RekapSLIK.app/Contents/MacOS/RekapSLIK";
+			};
+			name = Release;
+		};
+		B200000000000000000000AB /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
@@ -881,7 +891,7 @@
 			};
 			name = Debug;
 		};
-		B200000000000000000000A7 /* Release */ = {
+		B200000000000000000000AC /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
@@ -912,43 +922,34 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		B20000000000000000000069 /* Build configuration list for PBXNativeTarget "RekapSLIK" */ = {
+		B2000000000000000000006D /* Build configuration list for PBXNativeTarget "RekapSLIK" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				B20000000000000000000067 /* Debug */,
-				B20000000000000000000068 /* Release */,
+				B2000000000000000000006B /* Debug */,
+				B2000000000000000000006C /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		B2000000000000000000008E /* Build configuration list for PBXNativeTarget "RekapSLIK-macOS" */ = {
+		B20000000000000000000093 /* Build configuration list for PBXNativeTarget "RekapSLIK-macOS" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				B2000000000000000000008C /* Debug */,
-				B2000000000000000000008D /* Release */,
+				B20000000000000000000091 /* Debug */,
+				B20000000000000000000092 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		B2000000000000000000009A /* Build configuration list for PBXNativeTarget "RSPDFReader" */ = {
+		B2000000000000000000009F /* Build configuration list for PBXNativeTarget "RSPDFReader" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				B20000000000000000000098 /* Debug */,
-				B20000000000000000000099 /* Release */,
+				B2000000000000000000009D /* Debug */,
+				B2000000000000000000009E /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		B200000000000000000000A3 /* Build configuration list for PBXNativeTarget "RekapSLIKTests" */ = {
-			isa = XCConfigurationList;
-			buildConfigurations = (
-				B200000000000000000000A1 /* Debug */,
-				B200000000000000000000A2 /* Release */,
-			);
-			defaultConfigurationIsVisible = 0;
-			defaultConfigurationName = Release;
-		};
-		B200000000000000000000A8 /* Build configuration list for PBXProject "RekapSLIK" */ = {
+		B200000000000000000000A8 /* Build configuration list for PBXNativeTarget "RekapSLIKTests" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				B200000000000000000000A6 /* Debug */,
@@ -957,17 +958,26 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
+		B200000000000000000000AD /* Build configuration list for PBXProject "RekapSLIK" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				B200000000000000000000AB /* Debug */,
+				B200000000000000000000AC /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 /* End XCConfigurationList section */
 
 /* Begin XCLocalSwiftPackageReference section */
-		B2000000000000000000003F /* XCLocalSwiftPackageReference "Packages/SLIKEngine" */ = {
+		B20000000000000000000041 /* XCLocalSwiftPackageReference "Packages/SLIKEngine" */ = {
 			isa = XCLocalSwiftPackageReference;
 			relativePath = Packages/SLIKEngine;
 		};
 /* End XCLocalSwiftPackageReference section */
 
 /* Begin XCRemoteSwiftPackageReference section */
-		B20000000000000000000040 /* XCRemoteSwiftPackageReference "swift-package-manager-google-mobile-ads" */ = {
+		B20000000000000000000042 /* XCRemoteSwiftPackageReference "swift-package-manager-google-mobile-ads" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/googleads/swift-package-manager-google-mobile-ads.git";
 			requirement = {
@@ -978,20 +988,20 @@
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
-		B20000000000000000000041 /* SLIKEngine */ = {
+		B20000000000000000000043 /* SLIKEngine */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = SLIKEngine;
 		};
-		B20000000000000000000042 /* GoogleMobileAds */ = {
+		B20000000000000000000044 /* GoogleMobileAds */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = B20000000000000000000040;
+			package = B20000000000000000000042;
 			productName = GoogleMobileAds;
 		};
-		B2000000000000000000006A /* SLIKEngine */ = {
+		B2000000000000000000006E /* SLIKEngine */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = SLIKEngine;
 		};
-		B20000000000000000000091 /* SLIKEngine */ = {
+		B20000000000000000000096 /* SLIKEngine */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = SLIKEngine;
 		};

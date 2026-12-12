@@ -13,7 +13,7 @@ final class SettingsViewModel {
 
     enum Tab: CaseIterable { case umum, lisensi, riwayat, tentang }
     var tab: Tab = .umum
-    /// iPhone placeholder settings sheet.
+    /// iPhone / iPad settings sheet.
     var isPresented = false
     private(set) var isPurchasing = false
     private(set) var isRestoring = false
@@ -134,11 +134,49 @@ final class SettingsViewModel {
     var resetText: String {
         guard let reset = env.quota.nextReset else { return "" }
         let f = DateFormatter()
-        f.locale = Locale.current; f.setLocalizedDateFormatFromTemplate("d MMMM")
+        f.locale = AppLanguage.shared.locale; f.setLocalizedDateFormatFromTemplate("d MMMM")
         return Messages.f("M-1005", env.quota.remaining, f.string(from: reset))
     }
 
     // MARK: Tentang
 
     var versionText: String { Messages.f("M-1010", AppConfig.version) }
+    /// "Versi 1.0 (1)".
+    var versionLine: String {
+        let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "1"
+        return Messages.f("X-161", "\(AppConfig.version) (\(build))")
+    }
+
+    // MARK: Settings screen texts (Screen 5, revised)
+
+    /// Sidebar footer (Mac / iPad) and iPhone header line.
+    var shortStatusText: String {
+        #if os(macOS)
+        isPaid ? Messages.pair("M-1006", 1) : Messages.f("X-158", env.quota.remaining)
+        #else
+        Messages.t(isPaid ? "X-160" : "X-159")
+        #endif
+    }
+    /// Lisensi > Status line.
+    var licenceDetail: String {
+        #if os(macOS)
+        isPaid ? Messages.pair("M-1006", 1) : Messages.f("X-158", env.quota.remaining) + " · " + Messages.t("X-155")
+        #else
+        statusText
+        #endif
+    }
+    var buyRowTitle: String {
+        #if os(macOS)
+        Messages.t("X-144")
+        #else
+        Messages.t("X-152")
+        #endif
+    }
+    var buyRowDetail: String {
+        #if os(macOS)
+        Messages.t("X-145")
+        #else
+        Messages.f("X-153", priceText)
+        #endif
+    }
 }

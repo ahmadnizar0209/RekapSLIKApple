@@ -17,13 +17,14 @@ struct StartScreenWide: View {
                 Text(Messages.t("M-101")).font(Theme.heroTitle).foregroundStyle(Theme.onBrand)
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 40)
-                HStack(spacing: 12) {
+                HStack(alignment: .top, spacing: 12) {
                     HeroTile(value: Messages.t("X-001"), caption: Messages.t("X-002"))
                     HeroTile(value: Messages.t("X-003"), caption: Messages.t("X-004"))
                     if env.quota.isLimited {
                         HeroTile(value: "\(vm.exportsLeft)/\(AppConfig.weeklyLimit)", caption: Messages.t("X-006"))
                     }
                 }
+                .fixedSize(horizontal: false, vertical: true)
                 if env.quota.isLimited, env.purchase.canPurchase {
                     Button(Messages.t("X-126")) { env.settingsModel.buy() }
                         .buttonStyle(.plain).font(.callout.weight(.semibold)).foregroundStyle(Theme.onBrandGold)
@@ -69,9 +70,11 @@ struct StartScreenWide: View {
                 Text(Messages.dot("M-107", 0)).font(.title3.weight(.semibold)).foregroundStyle(Theme.label)
                 Text(Messages.dot("M-107", 1)).font(.callout).foregroundStyle(Theme.secondaryLabel)
             }
+            .frame(minWidth: 160, alignment: .leading)
             Spacer()
-            Button { env.start.showImporter = true } label: { Label(Messages.t("M-106"), systemImage: "doc") }
+            Button { env.start.showImporter = true } label: { Label(Messages.t("M-106"), systemImage: "doc").lineLimit(1) }
                 .buttonStyle(GoldButtonStyle())
+                .fixedSize()   // never squeezed into vertical text
         }
         .padding(20)
         .background(RoundedRectangle(cornerRadius: Theme.cornerRadius).fill(vm.isDropTargeted ? Theme.accentSoft : Theme.surface))
@@ -80,6 +83,7 @@ struct StartScreenWide: View {
 
     static func relative(_ d: Date) -> String {
         let f = RelativeDateTimeFormatter()
+        f.locale = AppLanguage.shared.locale
         f.unitsStyle = .full
         f.dateTimeStyle = .named
         return f.localizedString(for: d, relativeTo: Date())

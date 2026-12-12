@@ -1,7 +1,7 @@
 // iOS / iPadOS entry point: one window whose root picks the wide layout (iPad, regular width: the shared
 // Mac screens) or the compact layout (iPhone screens in RekapSLIK-iOS/Views); opens PDFs from the file
 // picker, Files "Open in" and the share sheet; starts StoreKit and, for free users, AdMob; keeps the
-// banner in its own slot at the bottom; and hosts the placeholder settings sheet (Buy / Restore) until M4.
+// banner in its own slot at the bottom; and hosts the settings sheet (Screen 5).
 import SwiftUI
 import UniformTypeIdentifiers
 import SLIKEngine
@@ -23,6 +23,7 @@ struct RekapSLIKiOSApp: App {
         WindowGroup {
             IOSRootView()
                 .environment(env)
+                .environment(\.locale, AppLanguage.shared.locale)
                 .environment(ads)
                 .preferredColorScheme(env.settings.appearance == .light ? .light : (env.settings.appearance == .dark ? .dark : nil))
                 .task {
@@ -42,12 +43,21 @@ struct IOSRootView: View {
     @Environment(AppEnvironment.self) private var env
     @Environment(\.horizontalSizeClass) private var sizeClass
 
-    var compact: Bool { sizeClass != .regular }
+    /// iPad rule (owner): portrait, or a window too narrow for the two-column screens, uses the iPhone
+    /// layout; landscape with room uses the Mac layout. iPhone is always compact.
+    static let wideMinWidth: CGFloat = 1000
+    func isCompact(_ size: CGSize) -> Bool {
+        sizeClass != .regular || size.width <= size.height || size.width < Self.wideMinWidth
+    }
 
     var body: some View {
+        GeometryReader { geo in content(compact: isCompact(geo.size)) }
+    }
+
+    func content(compact: Bool) -> some View {
         @Bindable var start = env.start
         @Bindable var settings = env.settingsModel
-        VStack(spacing: 0) {
+        return VStack(spacing: 0) {
             ZStack {
                 if compact {
                     switch env.router.screen {
@@ -79,37 +89,20 @@ struct IOSRootView: View {
         .fileImporter(isPresented: $start.showImporter, allowedContentTypes: [.pdf], allowsMultipleSelection: false) { result in
             if case .success(let urls) = result, let u = urls.first { env.start.open(u) }
         }
-        .sheet(isPresented: $settings.isPresented) { IOSSettingsPlaceholder().environment(env) }
-    }
-}
-
-/// Placeholder settings (the full iPhone settings screen is M4): purchase status, "Hapus iklan",
-/// "Pulihkan pembelian" and the version line.
-struct IOSSettingsPlaceholder: View {
-    @Environment(AppEnvironment.self) private var env
-    @Environment(\.dismiss) private var dismiss
-
-    var body: some View {
-        let vm = env.settingsModel!
-        NavigationStack {
-            List {
-                Section {
-                    Text(vm.statusText)
-                    if !vm.isPaid {
-                        Button(vm.buyButtonTitle) { env.settingsModel.buy() }
-                            .disabled(!vm.canPurchase || vm.isPurchasing)
-                    }
-                    Button(Messages.t("M-608")) { env.settingsModel.restore() }
-                        .disabled(vm.isRestoring)
-                }
-                Section {
-                    Text(vm.versionText).font(.footnote).foregroundStyle(Theme.secondaryLabel)
+        .sheet(isPresented: $settings.isPresented) {
+            // Same layout rule as the screens: iPhone / iPad portrait compact, iPad landscape wide.
+            Group {
+                if compact {
+                    SettingsScreenCompact(close: { env.settingsModel.isPresented = false })
+                } else {
+                    SettingsWindowView(close: { env.settingsModel.isPresented = false })
+                        .presentationSizing(.page)
                 }
             }
-            .navigationTitle(Messages.t("X-080"))
-            .toolbar { ToolbarItem(placement: .confirmationAction) { Button(Messages.t("M-515")) { dismiss() } } }
+            .environment(env)
+            .environment(\.locale, AppLanguage.shared.locale)
+            // Pop-ups raised from settings (thank-you, failed, restore) show over the sheet.
+            .overlay { DialogHost(showsResultCard: false) }
         }
-        // Pop-ups raised from here (thank-you, failed, restore) show over the sheet.
-        .overlay { DialogHost(showsResultCard: false) }
     }
 }

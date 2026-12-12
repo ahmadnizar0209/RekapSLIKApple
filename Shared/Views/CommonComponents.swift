@@ -44,10 +44,13 @@ struct HeroTile: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(value).font(.title2.weight(.bold)).foregroundStyle(Theme.onBrandGold)
-            Text(caption).font(.caption).foregroundStyle(Theme.onBrandSecondary).fixedSize(horizontal: false, vertical: true)
+                .lineLimit(1).minimumScaleFactor(0.7)
+            Text(caption).font(.caption).foregroundStyle(Theme.onBrandSecondary)
+                .lineLimit(2, reservesSpace: true).fixedSize(horizontal: false, vertical: true)
         }
         .padding(14)
-        .frame(maxWidth: .infinity, minHeight: 92, alignment: .topLeading)
+        // Same width (shared equally) and same height (tallest tile) for every tile in the row.
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .background(RoundedRectangle(cornerRadius: Theme.cornerRadius).fill(.white.opacity(0.08)))
         .overlay(RoundedRectangle(cornerRadius: Theme.cornerRadius).stroke(.white.opacity(0.14)))
     }
@@ -288,7 +291,7 @@ struct RecentExportRow: View {
     }
 }
 
-/// Gear button in the title area (Settings window arrives in M4).
+/// Gear button in the title area: opens Settings (Screen 5).
 struct SettingsGearButton: View {
     var body: some View {
         #if os(macOS)

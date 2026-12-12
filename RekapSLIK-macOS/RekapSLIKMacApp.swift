@@ -1,5 +1,5 @@
 // macOS entry point: the main window (Start / Processing / Review + pop-ups), the Settings scene
-// (placeholder until M4, with the purchase status, Buy and Restore), menu commands (Cmd-O open, Cmd-E export, Cmd-Down/Up next/previous flag),
+// (Screen 5: SettingsWindowView), menu commands (Cmd-O open, Cmd-E export, Cmd-Down/Up next/previous flag),
 // the open panel and drag-and-drop of user-selected files, and the discard question on quit.
 import AppKit
 import SwiftUI
@@ -24,6 +24,7 @@ struct RekapSLIKMacApp: App {
         Window(AppConfig.appName, id: "main") {
             MacRootView()
                 .environment(env)
+                .environment(\.locale, AppLanguage.shared.locale)
                 .frame(minWidth: 1100, minHeight: 700)
                 .preferredColorScheme(env.settings.appearance == .light ? .light : (env.settings.appearance == .dark ? .dark : nil))
                 .task {
@@ -56,23 +57,11 @@ struct RekapSLIKMacApp: App {
         }
 
         Settings {
-            VStack(spacing: 12) {
-                BrandMark(size: 44)
-                Text(Messages.t("X-082")).font(.headline)
-                Text(Messages.f("M-1010", AppConfig.version)).font(.callout).foregroundStyle(.secondary)
-                    .multilineTextAlignment(.center)
-                Divider()
-                Text(env.settingsModel.statusText).font(.callout.weight(.semibold))
-                if !env.purchase.isPaid {
-                    HStack {
-                        Button(env.settingsModel.buyButtonTitle) { env.settingsModel.buy() }
-                            .disabled(!env.purchase.canPurchase)
-                        Button(Messages.t("M-608")) { env.settingsModel.restore() }
-                    }
-                }
-            }
-            .padding(30)
-            .frame(width: 420)
+            SettingsWindowView(close: { NSApp.keyWindow?.close() })
+                .environment(env)
+                .environment(\.locale, AppLanguage.shared.locale)
+                .frame(width: 820, height: 540)
+                .preferredColorScheme(env.settings.appearance == .light ? .light : (env.settings.appearance == .dark ? .dark : nil))
         }
     }
 }

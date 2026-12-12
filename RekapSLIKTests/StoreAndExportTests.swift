@@ -115,6 +115,28 @@ final class StoreAndExportTests: XCTestCase {
         XCTAssertTrue(s.recentExports.isEmpty)
     }
 
+    func testLanguageAndAppearanceAreSavedAndApplied() {
+        let suite = "RekapSLIKTests-\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: suite)!
+        let s = SettingsStore(defaults: defaults)
+        XCTAssertEqual(s.language, .system)
+        XCTAssertNil(AppLanguage.shared.code)
+
+        s.language = .en; s.appearance = .dark
+        XCTAssertEqual(AppLanguage.shared.code, "en")
+        XCTAssertEqual(Messages.t("X-080"), "Settings")
+        s.language = .id
+        XCTAssertEqual(Messages.t("X-080"), "Pengaturan")
+
+        // A new launch reads both back.
+        let again = SettingsStore(defaults: defaults)
+        XCTAssertEqual(again.language, .id)
+        XCTAssertEqual(again.appearance, .dark)
+
+        again.language = .system
+        XCTAssertNil(AppLanguage.shared.code)
+    }
+
     func testFailedSaveCountsNothing() async {
         let platform = TempPlatform(), quota = CountingQuota(), settings = makeSettings()
         platform.failure = .diskFull("Dokumen")

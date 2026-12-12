@@ -7,23 +7,47 @@
 // (M-104, M-105, M-107, M-312) and "title — body" errors (M-901..M-905) are one catalog entry each and
 // are split here, so translators see the whole message.
 import Foundation
+import Observation
 import SLIKEngine
 
+/// The app language chosen in Settings (nil = follow the device). Observable, so every view whose body
+/// reads a catalog string redraws when the language changes: no restart needed.
+@Observable
+final class AppLanguage: @unchecked Sendable {
+    static let shared = AppLanguage()
+    /// "id" or "en"; nil follows the device language.
+    var code: String?
+
+    /// Language in use now: the chosen one, else the device's first supported one (Indonesian base).
+    var effectiveCode: String {
+        if let code { return code }
+        let preferred = Bundle.main.preferredLocalizations.first ?? Locale.preferredLanguages.first ?? "id"
+        return preferred.hasPrefix("en") ? "en" : "id"
+    }
+    var locale: Locale { code == nil ? .current : Locale(identifier: effectiveCode == "en" ? "en_US" : "id_ID") }
+    var bundle: Bundle {
+        guard let code, let path = Bundle.main.path(forResource: code, ofType: "lproj"), let b = Bundle(path: path) else { return .main }
+        return b
+    }
+}
+
 enum Messages {
-    /// Catalog string for a message ID.
+    /// Catalog string for a message ID, in the language chosen in Settings.
     static func t(_ id: String) -> String {
-        String(localized: String.LocalizationValue(id), table: "Localizable", bundle: .main)
+        let lang = AppLanguage.shared
+        if lang.code == nil { return String(localized: String.LocalizationValue(id), table: "Localizable", bundle: .main) }
+        return lang.bundle.localizedString(forKey: id, value: nil, table: "Localizable")
     }
     /// Catalog string with format arguments (%lld, %@, positional %1$lld …).
     static func f(_ id: String, _ args: CVarArg...) -> String {
-        String(format: t(id), locale: Locale.current, arguments: args)
+        String(format: t(id), locale: AppLanguage.shared.locale, arguments: args)
     }
 
     /// Part `index` of an "A / B" pair.
     static func pair(_ id: String, _ index: Int) -> String { part(t(id), " / ", index) }
     /// Part `index` of an "A / B" pair, then formatted with `args`.
     static func pairF(_ id: String, _ index: Int, _ args: CVarArg...) -> String {
-        String(format: pair(id, index), locale: Locale.current, arguments: args)
+        String(format: pair(id, index), locale: AppLanguage.shared.locale, arguments: args)
     }
     /// Part `index` of a "title · subtitle" entry.
     static func dot(_ id: String, _ index: Int) -> String { part(t(id), " · ", index) }
@@ -122,7 +146,7 @@ enum Messages {
         let d = NSDecimalNumber(decimal: v).doubleValue
         let (div, unit): (Double, String?) = abs(d) >= 1e12 ? (1e12, t("X-092")) : abs(d) >= 1e9 ? (1e9, t("X-091")) : abs(d) >= 1e6 ? (1e6, t("X-090")) : (1, nil)
         let f = NumberFormatter()
-        f.locale = Locale.current.language.languageCode?.identifier == "en" ? Locale(identifier: "en_US") : rupiahLocale
+        f.locale = AppLanguage.shared.effectiveCode == "en" ? Locale(identifier: "en_US") : rupiahLocale
         f.numberStyle = .decimal; f.maximumFractionDigits = unit == nil ? 0 : 1
         let s = f.string(from: NSNumber(value: d / div)) ?? "\(d / div)"
         return "Rp " + s + (unit.map { " " + $0 } ?? "")
