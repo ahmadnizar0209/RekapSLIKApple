@@ -1,0 +1,5 @@
+framework module pdfium {
+    header "fpdfview.h"
+    header "fpdf_text.h"
+    export *
+}
