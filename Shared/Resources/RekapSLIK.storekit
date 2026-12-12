@@ -1,0 +1,64 @@
+{
+  "identifier" : "7B3D2E91",
+  "nonRenewingSubscriptions" : [
+
+  ],
+  "products" : [
+    {
+      "displayPrice" : "79000",
+      "familyShareable" : false,
+      "internalID" : "6740100001",
+      "localizations" : [
+        {
+          "description" : "Hapus iklan di iPhone dan iPad dengan satu pembelian.",
+          "displayName" : "RekapSLIK",
+          "locale" : "id"
+        },
+        {
+          "description" : "Remove ads on iPhone and iPad with one purchase.",
+          "displayName" : "RekapSLIK",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "com.AhmadNizarHidayat.RekapSLIK.unlock",
+      "referenceName" : "RekapSLIK iOS unlock",
+      "type" : "NonConsumable"
+    },
+    {
+      "displayPrice" : "79000",
+      "familyShareable" : false,
+      "internalID" : "6740100002",
+      "localizations" : [
+        {
+          "description" : "Ekspor tanpa batas mingguan di Mac dengan satu pembelian.",
+          "displayName" : "RekapSLIK",
+          "locale" : "id"
+        },
+        {
+          "description" : "Unlimited weekly exports on the Mac with one purchase.",
+          "displayName" : "RekapSLIK",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "com.AhmadNizarHidayat.RekapSLIK.mac.unlock",
+      "referenceName" : "RekapSLIK macOS unlock",
+      "type" : "NonConsumable"
+    }
+  ],
+  "settings" : {
+    "_applicationInternalID" : "6740100000",
+    "_failTransactionsEnabled" : false,
+    "_locale" : "id",
+    "_storefront" : "IDN",
+    "_storeKitErrors" : [
+
+    ]
+  },
+  "subscriptionGroups" : [
+
+  ],
+  "version" : {
+    "major" : 4,
+    "minor" : 0
+  }
+}

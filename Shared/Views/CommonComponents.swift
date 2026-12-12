@@ -1,0 +1,233 @@
+// Small shared pieces: RS brand mark (= home), debtor type tiles, error card, check chip, progress ring,
+// flag and edited badges, summary tile, file card and the brand panel.
+import SwiftUI
+import SLIKEngine
+
+/// "RS" mark; as a button it goes home.
+struct BrandMark: View {
+    var size: CGFloat = 28
+    var body: some View {
+        Text(verbatim: "RS")
+            .font(.system(size: size * 0.4, weight: .heavy))
+            .foregroundStyle(.white)
+            .frame(width: size, height: size)
+            .background(RoundedRectangle(cornerRadius: size * 0.28).fill(Color(light: 0x10241B, dark: 0x0B1712)))
+            .accessibilityHidden(true)
+    }
+}
+
+/// Mark + app name, as on the brand panel.
+struct BrandHeader: View {
+    var body: some View {
+        HStack(spacing: 10) {
+            BrandMark()
+            Text(verbatim: AppConfig.appName).font(.title3.weight(.semibold)).foregroundStyle(Theme.onBrand)
+        }
+    }
+}
+
+/// Emerald gradient panel used on Start and Processing.
+struct BrandPanel<Content: View>: View {
+    @ViewBuilder var content: Content
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) { content }
+            .padding(36)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .background(Theme.brandGradient)
+    }
+}
+
+/// Hero tile on the brand panel ("<10 dtk / per iDeb").
+struct HeroTile: View {
+    var value: String
+    var caption: String
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(value).font(.title2.weight(.bold)).foregroundStyle(Theme.onBrandGold)
+            Text(caption).font(.caption).foregroundStyle(Theme.onBrandSecondary).fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(14)
+        .frame(maxWidth: .infinity, minHeight: 92, alignment: .topLeading)
+        .background(RoundedRectangle(cornerRadius: Theme.cornerRadius).fill(.white.opacity(0.08)))
+        .overlay(RoundedRectangle(cornerRadius: Theme.cornerRadius).stroke(.white.opacity(0.14)))
+    }
+}
+
+/// Individu / Badan Usaha choice.
+struct TypeTile: View {
+    var type: DebtorType
+    var selected: Bool
+    var action: () -> Void
+    var body: some View {
+        Button(action: action) {
+            VStack(alignment: .leading, spacing: 6) {
+                HStack(alignment: .top) {
+                    Image(systemName: type == .individu ? "person" : "building.2").font(.title2).foregroundStyle(selected ? Theme.primary : Theme.secondaryLabel)
+                    Spacer()
+                    Image(systemName: selected ? "largecircle.fill.circle" : "circle").font(.title3)
+                        .foregroundStyle(selected ? Theme.primary : Theme.line)
+                }
+                Text(Messages.typeName(type)).font(.headline).foregroundStyle(Theme.label)
+            }
+            .card(fill: selected ? Theme.accentSoft : Theme.surface, stroke: selected ? Theme.accent : Theme.line)
+            .overlay(RoundedRectangle(cornerRadius: Theme.cornerRadius).stroke(selected ? Theme.accent : .clear, lineWidth: 2))
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(selected ? [.isSelected] : [])
+    }
+}
+
+/// Red error card (Screen 6) shown in place of the drop zone.
+struct ErrorCardView: View {
+    var card: StartViewModel.ErrorCard
+    var chooseAnother: () -> Void
+    var update: () -> Void
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .top, spacing: 12) {
+                Image(systemName: "exclamationmark.circle").font(.title2).foregroundStyle(Theme.error)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(card.text.title).font(.headline).foregroundStyle(Theme.error)
+                    Text(card.fileName + (card.detail.map { " (\($0))" } ?? "")).font(.caption).foregroundStyle(Theme.secondaryLabel)
+                        .lineLimit(1).truncationMode(.middle)
+                }
+            }
+            Text(card.text.body).font(.callout).foregroundStyle(Theme.label).fixedSize(horizontal: false, vertical: true)
+            HStack(spacing: 10) {
+                if card.offersUpdate {
+                    Button(Messages.t("M-214"), action: chooseAnother).buttonStyle(SecondaryButtonStyle(tint: Theme.accent))
+                    Button(Messages.t("M-905.button"), action: update).buttonStyle(GoldButtonStyle()).frame(maxWidth: .infinity)
+                } else {
+                    Button(action: chooseAnother) { Label(Messages.t("M-214"), systemImage: "doc").frame(maxWidth: .infinity) }
+                        .buttonStyle(GoldButtonStyle())
+                }
+            }
+        }
+        .card(fill: Theme.errorBackground, stroke: Theme.error.opacity(0.5))
+    }
+}
+
+/// "Cocok dengan total iDeb" / "Selisih Rp …" chip.
+struct CheckChip: View {
+    var check: CheckResult
+    var body: some View {
+        switch check.status {
+        case .cocok:
+            Label(Messages.t("M-307"), systemImage: "checkmark").font(.callout.weight(.semibold))
+                .foregroundStyle(Theme.accent).padding(.horizontal, 10).padding(.vertical, 5)
+                .background(Capsule().fill(Theme.accentSoft))
+        case .selisih:
+            Label(Messages.f("M-308", Messages.amount(check.difference)), systemImage: "exclamationmark.triangle")
+                .font(.callout.weight(.semibold)).foregroundStyle(Theme.flag)
+                .padding(.horizontal, 10).padding(.vertical, 5).background(Capsule().fill(Theme.flagBackground))
+                .lineLimit(1)
+        case .notAvailable:
+            EmptyView()
+        }
+    }
+}
+
+/// Ring with percentage and page counter (Processing).
+struct ProgressRing: View {
+    var fraction: Double
+    var percent: String
+    var caption: String
+    var body: some View {
+        ZStack {
+            Circle().stroke(.white.opacity(0.18), lineWidth: 14)
+            Circle().trim(from: 0, to: max(0.02, fraction))
+                .stroke(Theme.onBrandGold, style: StrokeStyle(lineWidth: 14, lineCap: .round))
+                .rotationEffect(.degrees(-90))
+                .animation(.easeOut(duration: 0.25), value: fraction)
+            VStack(spacing: 4) {
+                Text(percent).font(.system(size: 40, weight: .bold).monospacedDigit()).foregroundStyle(Theme.onBrand)
+                Text(caption).font(.callout).foregroundStyle(Theme.onBrandSecondary)
+            }
+        }
+        .frame(width: 210, height: 210)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// "Perlu dicek" badge: word + icon, never colour alone.
+struct FlagBadge: View {
+    var text: String = Messages.t("M-310")
+    var body: some View {
+        Label(text, systemImage: "flag").font(.caption.weight(.semibold)).foregroundStyle(Theme.flag)
+    }
+}
+
+/// "Sudah diedit" badge.
+struct EditedBadge: View {
+    var body: some View {
+        Label(Messages.t("M-311"), systemImage: "pencil").font(.caption.weight(.semibold)).foregroundStyle(Theme.editedBorder)
+    }
+}
+
+/// Legend under the facility table.
+struct ReviewLegend: View {
+    var body: some View {
+        HStack(spacing: 18) {
+            legendBox(Theme.flagBackground, Theme.flag, Messages.t("M-310"))
+            legendBox(Theme.edited, Theme.editedBorder, Messages.t("M-311"))
+            HStack(spacing: 4) {
+                Text(Messages.dot("M-312", 0)).underline().font(.caption.weight(.bold)).foregroundStyle(Theme.accent)
+                Text(Messages.dot("M-312", 1)).font(.caption).foregroundStyle(Theme.secondaryLabel)
+            }
+        }
+    }
+    func legendBox(_ fill: Color, _ stroke: Color, _ text: String) -> some View {
+        HStack(spacing: 6) {
+            RoundedRectangle(cornerRadius: 3).fill(fill).overlay(RoundedRectangle(cornerRadius: 3).stroke(stroke)).frame(width: 12, height: 12)
+            Text(text).font(.caption).foregroundStyle(Theme.secondaryLabel)
+        }
+    }
+}
+
+/// Summary tile on the review screen.
+struct SummaryTile: View {
+    var label: String
+    var value: String
+    var highlight = false
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(label).font(.caption).foregroundStyle(Theme.secondaryLabel)
+            Text(value).font(Theme.tileValue.monospacedDigit()).foregroundStyle(highlight ? Theme.buttonGold : Theme.label)
+                .lineLimit(1).minimumScaleFactor(0.7)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .card(padding: 12)
+    }
+}
+
+/// File row: spreadsheet or PDF icon, name, detail line.
+struct FileCard: View {
+    var systemImage: String
+    var name: String
+    var detail: String
+    var body: some View {
+        HStack(spacing: 12) {
+            Image(systemName: systemImage).font(.title3).foregroundStyle(Theme.accent)
+                .frame(width: 34, height: 34).background(RoundedRectangle(cornerRadius: 8).fill(Theme.accentSoft))
+            VStack(alignment: .leading, spacing: 2) {
+                Text(name).font(.callout.weight(.semibold)).foregroundStyle(Theme.label).lineLimit(1).truncationMode(.middle)
+                Text(detail).font(.caption).foregroundStyle(Theme.secondaryLabel).lineLimit(1)
+            }
+            Spacer(minLength: 0)
+        }
+        .card(padding: 12)
+    }
+}
+
+/// Gear button in the title area (Settings window arrives in M4).
+struct SettingsGearButton: View {
+    var body: some View {
+        #if os(macOS)
+        SettingsLink { Image(systemName: "gearshape") }
+            .buttonStyle(.plain).foregroundStyle(Theme.secondaryLabel)
+            .help(Messages.t("X-080")).accessibilityLabel(Messages.t("X-080"))
+        #else
+        EmptyView()
+        #endif
+    }
+}

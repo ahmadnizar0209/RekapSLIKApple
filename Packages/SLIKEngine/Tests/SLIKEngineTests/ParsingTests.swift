@@ -1,0 +1,159 @@
+// Value parsers, layout rebuilding, word joining and the classifier, on fictitious fixtures only.
+import XCTest
+@testable import SLIKEngine
+
+final class ParsingTests: XCTestCase {
+
+    func testAmounts() {
+        XCTAssertEqual(ValueParsers.amount("Rp 40.000.000,00"), Decimal(40_000_000))
+        XCTAssertEqual(ValueParsers.amount("40.000.000,50"), Decimal(string: "40000000.50"))
+        XCTAssertEqual(ValueParsers.amount("Rp 0,00"), Decimal(0))
+        XCTAssertEqual(ValueParsers.amount("1.234"), Decimal(1234))
+        XCTAssertNil(ValueParsers.amount(""), "empty is blank, not 0")
+        XCTAssertNil(ValueParsers.amount("Rp"), "Rp alone is blank, not 0")
+        XCTAssertNil(ValueParsers.amount("Rp 12a.000,00"), "unreadable is blank, not 0")
+        XCTAssertNil(ValueParsers.amount("1,2,3"))
+    }
+
+    func testPercentages() {
+        XCTAssertEqual(ValueParsers.percent("9,06 %")!, 0.0906, accuracy: 1e-12)
+        XCTAssertEqual(ValueParsers.percent("10.5")!, 0.105, accuracy: 1e-12)
+        XCTAssertEqual(ValueParsers.percent("21 %")!, 0.21, accuracy: 1e-12)
+        XCTAssertNil(ValueParsers.percent(""))
+        XCTAssertNil(ValueParsers.percent("n/a %"))
+    }
+
+    func testDates() {
+        let d = ValueParsers.utc.date(from: DateComponents(year: 2015, month: 6, day: 27))!
+        XCTAssertEqual(ValueParsers.iDebDate("27 Juni 2015"), d)
+        XCTAssertEqual(ValueParsers.date("27-06-2015"), d)
+        XCTAssertEqual(ValueParsers.date("27/06/2015"), d)
+        XCTAssertEqual(ValueParsers.date(" 27 Juni 2015 "), d)
+        XCTAssertNil(ValueParsers.iDebDate("27 June 2015"), "English month is not an iDeb date")
+        XCTAssertNil(ValueParsers.date("31-02-2015"), "impossible date")
+        XCTAssertNil(ValueParsers.date(""))
+        XCTAssertEqual(ValueParsers.iDebString(d), "27 Juni 2015")
+        XCTAssertEqual(ValueParsers.formString(d), "27-06-2015")
+    }
+
+    func testNormalisation() {
+        XCTAssertEqual(ValueParsers.normalisedName("Budi  Contoh, S.E."), ValueParsers.normalisedName("BUDI CONTOH SE"))
+        XCTAssertEqual(ValueParsers.normalisedAddress("Jl. Contoh No. 01, RT 002"), ValueParsers.normalisedAddress("JL CONTOH NO 1 RT 2"))
+        XCTAssertEqual(ValueParsers.reportedNPWP("000000000000000"), "")
+        XCTAssertEqual(ValueParsers.reportedNPWP("012345678901234"), "012345678901234")
+        XCTAssertEqual(ValueParsers.normalisedLender("  Bank   Contoh "), "bank contoh")
+    }
+
+    func testFieldReader() {
+        let b = "Kondisi      Fasilitas Aktif      Plafon   Rp 1.000,00\nTanggal Akad Akhir   bukan tanggal\n" as NSString
+        XCTAssertEqual(ValueParsers.field(b, "Kondisi"), "Fasilitas Aktif")
+        XCTAssertEqual(ValueParsers.field(b, "Plafon"), "Rp 1.000,00")
+        XCTAssertEqual(ValueParsers.field(b, "Tanggal Akad Akhir", date: true), "", "non-date is dropped for a date field")
+        XCTAssertEqual(ValueParsers.field(b, "Tidak Ada"), "")
+    }
+
+    // MARK: layout
+
+    /// Glyphs of a word starting at x, 5 pt per character, 10 pt high, on baseline y.
+    func word(_ s: String, x: Double, y: Double, advance: Double = 5, gap: Double = 0) -> [Glyph] {
+        s.unicodeScalars.enumerated().map { i, c in
+            let x0 = x + Double(i) * (advance + gap)
+            return Glyph(scalar: c.value, x0: x0, x1: x0 + advance, top: y - 8, bottom: y + 2, baseline: y, size: 10)
+        }
+    }
+
+    func testLayoutColumnsAndSpaces() {
+        // "Kondisi" at the margin, value far right -> column gap (2+ spaces); "Fasilitas Aktif" one space.
+        var g = word("Kondisi", x: 36, y: 100)
+        g += word("Fasilitas", x: 200, y: 100) + word("Aktif", x: 200 + 9 * 5 + 4, y: 100)
+        g += word("Plafon", x: 36, y: 112)
+        let text = LayoutRebuilder.render([PageGlyphs(width: 612, height: 792, glyphs: g)])
+        let lines = text.components(separatedBy: "\n")
+        XCTAssertTrue(lines[0].hasPrefix("Kondisi  "), "column gap is two or more spaces")
+        XCTAssertTrue(lines[0].hasSuffix("Fasilitas Aktif"), "words in one phrase get one space")
+        XCTAssertEqual(lines[1], "Plafon")
+        XCTAssertTrue(text.hasSuffix("\u{0C}"), "pages end with a form feed")
+    }
+
+    func testSplitWordIsJoined() {
+        // "Operat or": the PDF draws the word in two runs with a tiny gap (below joinGap x height).
+        let g = word("Operat", x: 36, y: 100) + word("or", x: 36 + 6 * 5 + 1.0, y: 100)
+        let text = LayoutRebuilder.render([PageGlyphs(width: 612, height: 792, glyphs: g)])
+        XCTAssertEqual(text.components(separatedBy: "\n")[0], "Operator")
+    }
+
+    func testBlankLineForLargeGapAndAlignedColumns() {
+        let g = word("Alamat", x: 36, y: 100) + word("Kelurahan", x: 160, y: 100)
+            + word("JL", x: 36, y: 112) + word("SUKA", x: 160, y: 112)
+            + word("Pekerjaan", x: 36, y: 160)
+        let lines = LayoutRebuilder.render([PageGlyphs(width: 612, height: 792, glyphs: g)]).components(separatedBy: "\n")
+        XCTAssertEqual(lines[0].py_find("Kelurahan"), lines[1].py_find("SUKA"), "header and value line up")
+        XCTAssertEqual(lines[2], "", "large vertical gap becomes a blank line")
+    }
+
+    // MARK: classifier
+
+    func testClassifier() throws {
+        let ind = Fixtures.individuText([Fixtures.FIdentity()], [Fixtures.FFacility()])
+        XCTAssertEqual(try DocumentClassifier.classify(text: ind, pages: []).debtorType, .individu)
+        let bu = Fixtures.individuText([], [], ringkasan: nil, business: true)
+        XCTAssertEqual(try DocumentClassifier.classify(text: bu, pages: []).debtorType, .badanUsaha)
+        XCTAssertThrowsError(try DocumentClassifier.classify(text: "Laporan keuangan\nNeraca\n", pages: [])) {
+            XCTAssertEqual($0 as? EngineError, .notIDeb)
+        }
+        // iDeb header and facility sections, but no identity block the parsers know: unknown layout.
+        var unknown = Fixtures.individuText([], [Fixtures.FFacility()])
+        unknown = unknown.replacingOccurrences(of: "NIK /", with: "NOMOR")
+        XCTAssertThrowsError(try DocumentClassifier.classify(text: unknown, pages: [])) {
+            XCTAssertEqual($0 as? EngineError, .unknownLayout)
+        }
+        XCTAssertEqual(DocumentClassifier.format(of: PageGlyphs(width: 612, height: 792, glyphs: [])), .letter2022)
+        XCTAssertEqual(DocumentClassifier.format(of: PageGlyphs(width: 842, height: 595, glyphs: [])), .a4)
+        XCTAssertEqual(DocumentClassifier.format(of: nil), .other)
+    }
+
+    func testIdentityAndFacilityParsing() throws {
+        var f = Fixtures.FFacility()
+        f.akhir = nil
+        let text = Fixtures.individuText([Fixtures.FIdentity()], [f, Fixtures.FFacility()])
+        let ids = IdentityParser.parse(text, business: false)
+        XCTAssertEqual(ids.debtorName, "BUDI CONTOH")
+        XCTAssertEqual(ids.blocks.count, 1)
+        XCTAssertEqual(ids.blocks[0].nik, "3200000000000001")
+        XCTAssertEqual(ids.blocks[0].pelapor, "Bank Contoh")
+        XCTAssertEqual(ids.blocks[0].alamat, "JL CONTOH NO 1, SUKAMAJU, CIBEUNYING, KOTA CONTOH, 40123")
+        let facs = try FacilityParser.parse(text)
+        XCTAssertEqual(facs.records.count, 2)
+        let r = facs.records[0]
+        XCTAssertEqual(r.bank, "Bank Contoh")
+        XCTAssertEqual(r.bakiDebet, Decimal(1_000_000))
+        XCTAssertEqual(r.plafon, Decimal(2_000_000))
+        XCTAssertEqual(r.pricing!, 0.105, accuracy: 1e-12)
+        XCTAssertEqual(r.akad, ValueParsers.iDebDate("01 Januari 2020"), "Akad Awal is the fallback")
+        XCTAssertEqual(r.tenor, 60)
+        XCTAssertEqual(r.kolTerburuk, 2)
+        XCTAssertEqual(r.kolTerkini, 1)
+        XCTAssertEqual(r.restrukturisasi, "Tidak")
+        XCTAssertFalse(r.akadEmpty)
+        XCTAssertEqual(facs.records[1].akad, ValueParsers.iDebDate("01 Februari 2020"), "Akad Akhir first")
+        XCTAssertEqual(facs.ringkasan, Decimal(1_000_000))
+    }
+
+    func testUnreadableValueIsBlankAndFlagged() throws {
+        var f = Fixtures.FFacility()
+        f.plafon = "Rp 2.0x0.000,00"
+        f.frek = "dua"
+        let text = Fixtures.individuText([Fixtures.FIdentity()], [f])
+        let r = try FacilityParser.parse(text).records[0]
+        XCTAssertNil(r.plafon, "unreadable amount is blank, never 0")
+        XCTAssertNil(r.restrukturKe, "unreadable count is blank, never 0")
+        XCTAssertTrue(r.unreadable)
+    }
+
+    func testGlyphCodecRoundTrip() throws {
+        let pages = [PageGlyphs(width: 612, height: 792, glyphs: word("Kondisi", x: 36.123456789, y: 100.5)),
+                     PageGlyphs(width: 595, height: 842, glyphs: [])]
+        XCTAssertEqual(try GlyphCodec.decode(GlyphCodec.encode(pages)), pages)
+        XCTAssertThrowsError(try GlyphCodec.decode(Data([1, 0, 0])))
+    }
+}
