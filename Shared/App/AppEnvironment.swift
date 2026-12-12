@@ -60,6 +60,8 @@ protocol PlatformServices: AnyObject {
     func chooseSaveFolder() async -> Bool
     func openInSpreadsheet(_ url: URL)
     func showInFileBrowser(_ url: URL)
+    /// The system share sheet for the file; `completion` runs once it closes (shared or cancelled).
+    func share(_ url: URL, completion: @escaping @MainActor () -> Void)
     func openAppStore()
     /// Ends the app after the discard pop-up allowed it (macOS only).
     func quit()

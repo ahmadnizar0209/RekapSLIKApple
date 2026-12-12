@@ -27,7 +27,7 @@ struct ExportResultScreen: View {
                     Button { exporting = true } label: { Label(Messages.t("X-107"), systemImage: "folder").frame(maxWidth: .infinity) }
                         .buttonStyle(GoldButtonStyle())
                     HStack(spacing: 10) {
-                        ShareLink(item: outcome.url) { Label(Messages.t("M-514"), systemImage: "square.and.arrow.up").frame(maxWidth: .infinity) }
+                        Button { env.export.share() } label: { Label(Messages.t("M-514"), systemImage: "square.and.arrow.up").frame(maxWidth: .infinity) }
                             .buttonStyle(SecondaryButtonStyle(tint: Theme.accent))
                         Button { env.export.openInSpreadsheet() } label: { Label(Messages.t("M-512"), systemImage: "tablecells").frame(maxWidth: .infinity) }
                             .buttonStyle(SecondaryButtonStyle(tint: Theme.accent))
@@ -41,7 +41,7 @@ struct ExportResultScreen: View {
         }
         .background(Theme.background.ignoresSafeArea())
         .fileExporter(isPresented: $exporting, document: XlsxExportFile(url: outcome.url), contentType: .xlsx,
-                      defaultFilename: outcome.fileName) { _ in }
+                      defaultFilename: outcome.fileName) { _ in env.export.goHome() }
     }
 
     var checkWord: String {

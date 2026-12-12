@@ -81,8 +81,16 @@ final class ExportViewModel {
         }
     }
 
-    func openInSpreadsheet() { if let u = result?.url { env.platform.openInSpreadsheet(u) } }
-    func showInFileBrowser() { if let u = result?.url { env.platform.showInFileBrowser(u) } }
-    /// "Selesai": macOS returns to the review.
-    func done() { result = nil }
+    // Every result-card button does its action and then returns to the start screen (owner rule).
+    func openInSpreadsheet() { if let u = result?.url { env.platform.openInSpreadsheet(u) }; goHome() }
+    func showInFileBrowser() { if let u = result?.url { env.platform.showInFileBrowser(u) }; goHome() }
+    /// "Bagikan": start screen once the share sheet closes, whether shared or cancelled.
+    func share() {
+        guard let u = result?.url else { return }
+        env.platform.share(u) { [weak self] in self?.goHome() }
+    }
+    /// "Selesai".
+    func done() { goHome() }
+    /// The summary is exported, so no discard pop-up: clear it and show the start screen.
+    func goHome() { result = nil; env.perform(.home) }
 }

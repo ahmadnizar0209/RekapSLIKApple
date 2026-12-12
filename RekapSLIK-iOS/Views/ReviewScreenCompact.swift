@@ -37,11 +37,15 @@ struct ReviewScreenCompact: View {
                 }
                 .padding(16)
             }
-            Button { env.export.request() } label: {
-                Label(env.export.exportButtonTitle, systemImage: "tablecells").frame(maxWidth: .infinity)
+            HStack(spacing: 10) {
+                Button { env.review.goHome() } label: { Label(Messages.t("X-081"), systemImage: "house") }
+                    .buttonStyle(SecondaryButtonStyle(tint: Theme.accent)).fixedSize()
+                Button { env.export.request() } label: {
+                    Label(env.export.exportButtonTitle, systemImage: "tablecells").frame(maxWidth: .infinity)
+                }
+                .buttonStyle(GoldButtonStyle())
+                .disabled(env.export.isExporting)
             }
-            .buttonStyle(GoldButtonStyle())
-            .disabled(env.export.isExporting)
             .padding(.horizontal, 16).padding(.vertical, 10)
         }
         .background(Theme.background)

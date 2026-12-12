@@ -26,6 +26,7 @@ final class TempPlatform: PlatformServices {
     func chooseSaveFolder() async -> Bool { false }
     func openInSpreadsheet(_ url: URL) {}
     func showInFileBrowser(_ url: URL) {}
+    func share(_ url: URL, completion: @escaping @MainActor () -> Void) { completion() }
     func openAppStore() {}
     func quit() {}
 }

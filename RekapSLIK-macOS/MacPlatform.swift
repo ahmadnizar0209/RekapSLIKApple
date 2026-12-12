@@ -183,7 +183,28 @@ final class MacPlatform: PlatformServices {
 
     func showInFileBrowser(_ url: URL) { NSWorkspace.shared.activateFileViewerSelecting([url]) }
 
+    func share(_ url: URL, completion: @escaping @MainActor () -> Void) {
+        guard let view = NSApp.keyWindow?.contentView else { completion(); return }
+        let delegate = SharePickerDelegate(completion: completion)
+        sharePicker = delegate
+        let picker = NSSharingServicePicker(items: [url])
+        picker.delegate = delegate
+        picker.show(relativeTo: NSRect(x: view.bounds.midX, y: view.bounds.midY, width: 1, height: 1), of: view, preferredEdge: .minY)
+    }
+    /// Kept alive while the share menu is open.
+    private var sharePicker: SharePickerDelegate?
+
     func openAppStore() { NSWorkspace.shared.open(AppConfig.appStoreURL) }
 
     func quit() { NSApp.terminate(nil) }
+}
+
+/// Runs the completion once the share menu closes: a service was chosen, or nil when cancelled.
+final class SharePickerDelegate: NSObject, NSSharingServicePickerDelegate {
+    let completion: @MainActor () -> Void
+    init(completion: @escaping @MainActor () -> Void) { self.completion = completion }
+    func sharingServicePicker(_ picker: NSSharingServicePicker, didChoose service: NSSharingService?) {
+        let c = completion
+        Task { @MainActor in c() }
+    }
 }

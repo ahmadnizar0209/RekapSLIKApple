@@ -55,6 +55,8 @@ struct ReviewScreenWide: View {
             }
             Spacer(minLength: 8)
             if let c = vm.check { CheckChip(check: c) }
+            Button { env.review.goHome() } label: { Label(Messages.t("X-081"), systemImage: "house") }
+                .buttonStyle(SecondaryButtonStyle(tint: Theme.accent)).fixedSize()
             Button { env.export.request() } label: {
                 Label(env.export.exportButtonTitle, systemImage: "tablecells")
             }

@@ -25,7 +25,7 @@ struct ExportResultCard: View {
                     .buttonStyle(GoldButtonStyle())
                 Button { env.export.showInFileBrowser() } label: { Label(Messages.showInFiles, systemImage: "folder") }
                     .buttonStyle(SecondaryButtonStyle(tint: Theme.accent))
-                ShareLink(item: outcome.url) { Label(Messages.t("M-514"), systemImage: "square.and.arrow.up").frame(maxWidth: .infinity) }
+                Button { env.export.share() } label: { Label(Messages.t("M-514"), systemImage: "square.and.arrow.up").frame(maxWidth: .infinity) }
                     .buttonStyle(SecondaryButtonStyle(tint: Theme.accent))
             }
             if vm.isLimited {

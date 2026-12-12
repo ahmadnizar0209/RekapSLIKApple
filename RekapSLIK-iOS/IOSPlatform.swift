@@ -60,6 +60,18 @@ final class IOSPlatform: PlatformServices {
         UIApplication.shared.open(files)
     }
 
+    func share(_ url: URL, completion: @escaping @MainActor () -> Void) {
+        guard let top = Self.topViewController() else { completion(); return }
+        let vc = UIActivityViewController(activityItems: [url], applicationActivities: nil)
+        vc.completionWithItemsHandler = { _, _, _, _ in Task { @MainActor in completion() } }
+        if let pop = vc.popoverPresentationController {   // iPad
+            pop.sourceView = top.view
+            pop.sourceRect = CGRect(x: top.view.bounds.midX, y: top.view.bounds.midY, width: 1, height: 1)
+            pop.permittedArrowDirections = []
+        }
+        top.present(vc, animated: true)
+    }
+
     func openAppStore() { UIApplication.shared.open(AppConfig.appStoreURL) }
 
     func quit() {}
