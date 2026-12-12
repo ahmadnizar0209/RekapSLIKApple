@@ -75,6 +75,10 @@ final class StartViewModel {
 
     func openAppStore() { env.platform.openAppStore() }
 
+    /// History only: the Excel file is never deleted.
+    func removeRecent(_ r: RecentExport) { env.settings.removeRecent(id: r.id) }
+    func clearRecent() { env.settings.clearRecent() }
+
     func showRecent(_ r: RecentExport) {
         guard let p = r.path else { return }
         env.platform.showInFileBrowser(URL(fileURLWithPath: p))

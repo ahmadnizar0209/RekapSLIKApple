@@ -103,6 +103,18 @@ final class StoreAndExportTests: XCTestCase {
         XCTAssertTrue(settings.recentExports.isEmpty)
     }
 
+    func testRemoveOneRecentExportKeepsTheOthers() {
+        let s = makeSettings()
+        let day = Date(timeIntervalSince1970: 1_800_000_000)
+        let a = RecentExport(fileName: "RekapSLIK_A.xlsx", date: day, debtorType: .individu, path: nil)
+        let b = RecentExport(fileName: "RekapSLIK_B.xlsx", date: day, debtorType: .badanUsaha, path: nil)
+        s.addRecent(a); s.addRecent(b)
+        s.removeRecent(id: a.id)
+        XCTAssertEqual(s.recentExports.map(\.fileName), ["RekapSLIK_B.xlsx"])
+        s.clearRecent()
+        XCTAssertTrue(s.recentExports.isEmpty)
+    }
+
     func testFailedSaveCountsNothing() async {
         let platform = TempPlatform(), quota = CountingQuota(), settings = makeSettings()
         platform.failure = .diskFull("Dokumen")

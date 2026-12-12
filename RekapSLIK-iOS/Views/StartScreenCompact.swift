@@ -46,18 +46,7 @@ struct StartScreenCompact: View {
                         Text(Messages.t("M-108")).font(.footnote).foregroundStyle(Theme.secondaryLabel)
                             .frame(maxWidth: .infinity)
                     }
-                    Text(Messages.t("M-109")).sectionLabelStyle().padding(.top, 14)
-                    if vm.recentExports.isEmpty {
-                        Text(Messages.t("X-007")).font(.callout).foregroundStyle(Theme.secondaryLabel)
-                    } else {
-                        ForEach(vm.recentExports.prefix(5)) { r in
-                            Button { env.start.showRecent(r) } label: {
-                                FileCard(systemImage: "tablecells", name: r.fileName,
-                                         detail: Messages.typeName(r.debtorType) + " · " + StartScreenWide.relative(r.date))
-                            }
-                            .buttonStyle(.plain)
-                        }
-                    }
+                    RecentExportsSection().padding(.top, 14)
                 }
                 .padding(20)
             }

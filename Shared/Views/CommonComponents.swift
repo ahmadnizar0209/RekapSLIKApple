@@ -205,6 +205,8 @@ struct FileCard: View {
     var systemImage: String
     var name: String
     var detail: String
+    /// Room kept free on the right (the history row's x button).
+    var trailingInset: CGFloat = 0
     var body: some View {
         HStack(spacing: 12) {
             Image(systemName: systemImage).font(.title3).foregroundStyle(Theme.accent)
@@ -213,9 +215,76 @@ struct FileCard: View {
                 Text(name).font(.callout.weight(.semibold)).foregroundStyle(Theme.label).lineLimit(1).truncationMode(.middle)
                 Text(detail).font(.caption).foregroundStyle(Theme.secondaryLabel).lineLimit(1)
             }
-            Spacer(minLength: 0)
+            Spacer(minLength: trailingInset)
         }
         .card(padding: 12)
+    }
+}
+
+/// "Ekspor terbaru" on the start screen: header with "Hapus semua" (asks first), up to five rows, each
+/// removable with its x button (on hover on the Mac) or the context menu. Only the history entry goes;
+/// the Excel file stays where it is.
+struct RecentExportsSection: View {
+    @Environment(AppEnvironment.self) private var env
+    @State private var confirmClear = false
+
+    var body: some View {
+        let vm = env.start!
+        VStack(alignment: .leading, spacing: 14) {
+            HStack {
+                Text(Messages.t("M-109")).sectionLabelStyle()
+                Spacer()
+                if !vm.recentExports.isEmpty {
+                    Button(Messages.t("X-122")) { confirmClear = true }
+                        .buttonStyle(.plain).font(.caption.weight(.semibold)).foregroundStyle(Theme.accent)
+                }
+            }
+            if vm.recentExports.isEmpty {
+                Text(Messages.t("X-007")).font(.callout).foregroundStyle(Theme.secondaryLabel)
+            } else {
+                ForEach(vm.recentExports.prefix(5)) { r in RecentExportRow(item: r) }
+            }
+        }
+        .alert(Messages.t("X-123"), isPresented: $confirmClear) {
+            Button(Messages.t("X-125"), role: .destructive) { env.start.clearRecent() }
+            Button(Messages.t("M-207"), role: .cancel) {}
+        } message: {
+            Text(Messages.t("X-124"))
+        }
+    }
+}
+
+struct RecentExportRow: View {
+    @Environment(AppEnvironment.self) private var env
+    var item: RecentExport
+    @State private var hovering = false
+
+    var body: some View {
+        Button { env.start.showRecent(item) } label: {
+            FileCard(systemImage: "tablecells", name: item.fileName,
+                     detail: Messages.typeName(item.debtorType) + " · " + StartScreenWide.relative(item.date),
+                     trailingInset: 32)
+        }
+        .buttonStyle(.plain)
+        .overlay(alignment: .trailing) {
+            #if os(macOS)
+            let showX = hovering
+            #else
+            let showX = true
+            #endif
+            if showX {
+                Button { env.start.removeRecent(item) } label: {
+                    Image(systemName: "xmark.circle.fill").font(.title3).foregroundStyle(Theme.secondaryLabel)
+                        .padding(12).contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .help(Messages.t("X-121")).accessibilityLabel(Messages.t("X-121"))
+            }
+        }
+        .onHover { hovering = $0 }
+        .contextMenu {
+            Button(role: .destructive) { env.start.removeRecent(item) } label: { Label(Messages.t("X-121"), systemImage: "trash") }
+        }
     }
 }
 

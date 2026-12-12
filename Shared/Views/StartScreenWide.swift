@@ -11,11 +11,12 @@ struct StartScreenWide: View {
         let vm = env.start!
         HStack(spacing: 0) {
             BrandPanel {
+                // Logo at the top, the title in the middle, the tiles pinned to the bottom (owner layout).
                 BrandHeader()
-                Spacer().frame(height: 80)
+                Spacer(minLength: 40)
                 Text(Messages.t("M-101")).font(Theme.heroTitle).foregroundStyle(Theme.onBrand)
                     .fixedSize(horizontal: false, vertical: true)
-                Spacer().frame(height: 60)
+                Spacer(minLength: 40)
                 HStack(spacing: 12) {
                     HeroTile(value: Messages.t("X-001"), caption: Messages.t("X-002"))
                     HeroTile(value: Messages.t("X-003"), caption: Messages.t("X-004"))
@@ -23,7 +24,11 @@ struct StartScreenWide: View {
                         HeroTile(value: "\(vm.exportsLeft)/\(AppConfig.weeklyLimit)", caption: Messages.t("X-006"))
                     }
                 }
-                Spacer()
+                if env.quota.isLimited, env.purchase.canPurchase {
+                    Button(Messages.t("X-126")) { env.settingsModel.buy() }
+                        .buttonStyle(.plain).font(.callout.weight(.semibold)).foregroundStyle(Theme.onBrandGold)
+                        .padding(.top, 12)
+                }
             }
             .frame(width: 400)
 
@@ -42,17 +47,7 @@ struct StartScreenWide: View {
                     } else {
                         dropZone(vm)
                     }
-                    Text(Messages.t("M-109")).sectionLabelStyle().padding(.top, 14)
-                    if vm.recentExports.isEmpty {
-                        Text(Messages.t("X-007")).font(.callout).foregroundStyle(Theme.secondaryLabel)
-                    } else {
-                        ForEach(vm.recentExports.prefix(5)) { r in
-                            Button { env.start.showRecent(r) } label: {
-                                FileCard(systemImage: "tablecells", name: r.fileName,
-                                         detail: Messages.typeName(r.debtorType) + " · " + Self.relative(r.date))
-                            }.buttonStyle(.plain)
-                        }
-                    }
+                    RecentExportsSection().padding(.top, 14)
                 }
                 .padding(.horizontal, 44).padding(.vertical, 40)
                 .frame(maxWidth: 760, alignment: .leading)

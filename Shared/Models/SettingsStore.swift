@@ -48,6 +48,12 @@ final class SettingsStore {
         saveRecent()
     }
 
+    /// Removes one history entry; the exported file itself stays.
+    func removeRecent(id: RecentExport.ID) {
+        recentExports.removeAll { $0.id == id }
+        saveRecent()
+    }
+
     func clearRecent() {
         recentExports = []
         saveRecent()
