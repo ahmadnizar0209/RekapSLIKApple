@@ -34,6 +34,22 @@ Total: **1 differing cell out of 7 sheets** (explained below). Sheet names and s
 Time split (median, ms): PDF read 2–352, layout text + parse 1–100, xlsx export 2–6.
 Reading glyphs from PDFium is about 75% of the time (≈ 8.5 ms per page); the whole 41-page iDeb takes under half a second.
 
+### 1000-page limit (no real sample yet)
+
+There is no real 1000-page iDeb. As a stand-in, a synthetic 1000-page PDF was built on this Mac by
+repeating the pages of the 41-page sample (23 MB file, kept only in a temporary folder and deleted after the
+test). Its facility and total results mean nothing, because the facilities repeat (check = Selisih); it
+measures speed and memory only:
+
+| Synthetic PDF | Pages | Read | Layout + parse | Export | Total (median of 3) | Peak memory |
+|---|---:|---:|---:|---:|---:|---:|
+| 41-page sample × 25, cut at 1000 | 1000 | 6.9 s | 2.5 s | 0.13 s | **9.4 s** | 265 MB |
+
+Time grows linearly with pages (≈ 9.4 ms per page, the same rate as the 41-page sample), and no step slows
+down faster than that. A real 1000-page iDeb may have denser pages or other layouts, so this needs a recheck
+when one is available. If 9 s is too slow, the next step is reading pages in parallel: PDFium needs one
+document per thread.
+
 **Styling** (`tools/stylecompare.py`): identical on all 7 sheets — per-cell font, fill, border, alignment and
 number format, merged ranges, column widths, row heights, gridlines off, landscape fit-to-width page setup,
 print area.
