@@ -109,12 +109,42 @@ struct ReviewScreenCompact: View {
             HStack(spacing: 8) {
                 tabButton(Messages.t("X-100"), .facilities) { env.review.selectIdentity(0) }
                 tabButton(Messages.t("X-101"), .debtor) { env.review.selectIdentity(0) }
-                ForEach(1..<max(1, vm.identityCount), id: \.self) { i in
-                    tabButton(Messages.f("M-304", i + 1) + " !", .identity(i)) { env.review.selectIdentity(i) }
-                }
+                if vm.identityCount > 1 { identityMenu(vm) }
             }
             .padding(.horizontal, 16).padding(.vertical, 10)
         }
+    }
+
+    /// The other identities (2, 3, ...) in one dropdown, so any number of them fits the tab row.
+    func identityMenu(_ vm: ReviewViewModel) -> some View {
+        var current: Int? = nil
+        if case .identity(let i) = tab { current = i }
+        let selected = current != nil
+        let title = current.map { Messages.f("M-304", $0 + 1) + " !" } ?? Messages.f("X-165", vm.identityCount - 1)
+        return Menu {
+            ForEach(1..<vm.identityCount, id: \.self) { i in
+                Button { tab = .identity(i); env.review.selectIdentity(i) } label: {
+                    if current == i {
+                        Label(Messages.f("M-304", i + 1) + " !", systemImage: "checkmark")
+                    } else {
+                        Text(Messages.f("M-304", i + 1) + " !")
+                    }
+                }
+            }
+        } label: {
+            HStack(spacing: 4) {
+                Text(title).lineLimit(1)
+                Image(systemName: "chevron.down").font(.caption2.weight(.bold))
+            }
+            .font(.subheadline.weight(selected ? .semibold : .regular))
+            .foregroundStyle(selected ? Theme.onBrand : Theme.label)
+            .padding(.horizontal, 14).padding(.vertical, 7)
+            .background(Capsule().fill(selected ? Theme.primary : Theme.surface))
+            .overlay(Capsule().stroke(Theme.line, lineWidth: selected ? 0 : 1))
+        }
+        .menuIndicator(.hidden)
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(selected ? [.isSelected] : [])
     }
 
     func tabButton(_ title: String, _ t: Tab, action: @escaping () -> Void) -> some View {

@@ -52,6 +52,7 @@ struct SettingsScreenCompact: View {
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .padding(.horizontal, 14).padding(.vertical, 11)
                     }
+                    SettingsLinks()
                     Text(vm.versionLine).font(.caption).foregroundStyle(Theme.secondaryLabel)
                         .padding(.top, 4)
                 }

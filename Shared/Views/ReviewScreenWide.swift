@@ -1,4 +1,5 @@
-// Screen 3, option C (wide): top bar (RS = home, name, identity tabs, merge, check chip, gold Export),
+// Screen 3, option C (wide): top bar (RS = home, name, gold Export; identity tabs, merge and check chip on a
+// second row when the iDeb has more than one identity),
 // summary tiles, the facility table with flag arrows, legend and totals, and the side panel.
 import SwiftUI
 import SLIKEngine
@@ -14,7 +15,7 @@ struct ReviewScreenWide: View {
             HStack(alignment: .top, spacing: 14) {
                 tableCard(vm)
                 FacilityDetailPanel()
-                    .frame(width: 340)
+                    .frame(width: Metrics.panel)
             }
         }
         .padding(18)
@@ -28,53 +29,82 @@ struct ReviewScreenWide: View {
 
     // MARK: top bar
 
+    /// Identity tabs, merge or undo merge: shown on a second row, so they never squeeze the name or the buttons.
+    func hasIdentityControls(_ vm: ReviewViewModel) -> Bool { vm.identityCount > 1 || vm.justMerged }
+
     func topBar(_ vm: ReviewViewModel) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 12) {
+                Button { env.review.goHome() } label: { BrandMark() }
+                    .buttonStyle(.plain).help(Messages.t("X-081")).accessibilityLabel(Messages.t("X-081"))
+                Text(vm.title).font(Theme.screenTitle).foregroundStyle(Theme.label).lineLimit(1)
+                Spacer(minLength: 8)
+                if !hasIdentityControls(vm), let c = vm.check { CheckChip(check: c).fixedSize() }
+                // Beranda and Ekspor ke Excel at the same width and height (as on the iPhone): both take the
+                // wider button's size.
+                EqualWidthHStack(spacing: 10) {
+                    Button { env.review.goHome() } label: {
+                        Label(Messages.t("X-081"), systemImage: "house")
+                            .lineLimit(1).frame(maxWidth: .infinity, maxHeight: .infinity)
+                    }
+                    .buttonStyle(SecondaryButtonStyle(tint: Theme.accent))
+                    Button { env.export.request() } label: {
+                        Label(env.export.exportButtonTitle, systemImage: "tablecells")
+                            .lineLimit(1).frame(maxWidth: .infinity, maxHeight: .infinity)
+                    }
+                    .buttonStyle(GoldButtonStyle())
+                    .disabled(env.export.isExporting)
+                }
+                // iPad: the buttons keep their full size; a long debtor name is truncated first.
+                .layoutPriority(Metrics.buttonsPriority)
+                SettingsGearButton()
+            }
+            if hasIdentityControls(vm) { identityBar(vm) }
+        }
+    }
+
+    /// Second top-bar row: identity dropdown, "Satu individu? Gabungkan" (Individu only) or undo merge, and the
+    /// check chip. Every control keeps its natural one-line size.
+    /// "Identitas 2 !": identities after the first are flagged, as the tabs were.
+    func identityName(_ i: Int) -> String { Messages.f("M-304", i + 1) + (i > 0 ? " !" : "") }
+
+    func identityBar(_ vm: ReviewViewModel) -> some View {
         HStack(spacing: 12) {
-            Button { env.review.goHome() } label: { BrandMark() }
-                .buttonStyle(.plain).help(Messages.t("X-081")).accessibilityLabel(Messages.t("X-081"))
-            Text(vm.title).font(Theme.screenTitle).foregroundStyle(Theme.label).lineLimit(1)
             if vm.identityCount > 1 {
-                HStack(spacing: 0) {
+                // A dropdown, so any number of identities fits in one control.
+                Menu {
                     ForEach(0..<vm.identityCount, id: \.self) { i in
                         Button { env.review.selectIdentity(i) } label: {
-                            HStack(spacing: 4) {
-                                Text(Messages.f("M-304", i + 1))
-                                if i > 0 { Text(verbatim: "!").fontWeight(.heavy).foregroundStyle(Theme.flag) }
+                            if vm.selectedIdentity == i {
+                                Label(identityName(i), systemImage: "checkmark")
+                            } else {
+                                Text(identityName(i))
                             }
-                            .font(.callout.weight(vm.selectedIdentity == i ? .semibold : .regular))
-                            .foregroundStyle(vm.selectedIdentity == i ? Theme.primary : Theme.secondaryLabel)
-                            .padding(.horizontal, 10).padding(.vertical, 5)
-                            .background(RoundedRectangle(cornerRadius: 7).fill(vm.selectedIdentity == i ? Theme.surface : .clear))
-                        }.buttonStyle(.plain)
+                        }
                     }
+                } label: {
+                    HStack(spacing: 6) {
+                        Image(systemName: "person.2")
+                        Text(identityName(vm.selectedIdentity)).lineLimit(1)
+                        Image(systemName: "chevron.down").font(.caption.weight(.semibold))
+                    }
+                    .font(.callout.weight(.semibold))
+                    .foregroundStyle(Theme.primary)
+                    .padding(.horizontal, 12).padding(.vertical, 7)
+                    .background(RoundedRectangle(cornerRadius: 9).fill(Theme.accentSoft))
                 }
-                .padding(3).background(RoundedRectangle(cornerRadius: 9).fill(Theme.accentSoft))
+                .menuStyle(.button).menuIndicator(.hidden).buttonStyle(.plain)
+                .fixedSize()
                 if vm.document?.debtorType == .individu {
-                    Button { env.review.merge() } label: { Label(Messages.t("M-305"), systemImage: "arrow.left.arrow.right") }
-                        .buttonStyle(ChipButtonStyle())
+                    Button { env.review.merge() } label: { Label(Messages.t("M-305"), systemImage: "arrow.left.arrow.right").lineLimit(1) }
+                        .buttonStyle(ChipButtonStyle()).fixedSize()
                 }
             } else if vm.justMerged {
-                Button { env.review.undoMerge() } label: { Label(Messages.pair("M-306", 1), systemImage: "arrow.uturn.backward") }
-                    .buttonStyle(ChipButtonStyle())
+                Button { env.review.undoMerge() } label: { Label(Messages.pair("M-306", 1), systemImage: "arrow.uturn.backward").lineLimit(1) }
+                    .buttonStyle(ChipButtonStyle()).fixedSize()
             }
             Spacer(minLength: 8)
-            if let c = vm.check { CheckChip(check: c) }
-            // Beranda and Ekspor ke Excel at the same width and height (as on the iPhone): both take the
-            // wider button's size.
-            EqualWidthHStack(spacing: 10) {
-                Button { env.review.goHome() } label: {
-                    Label(Messages.t("X-081"), systemImage: "house")
-                        .lineLimit(1).frame(maxWidth: .infinity, maxHeight: .infinity)
-                }
-                .buttonStyle(SecondaryButtonStyle(tint: Theme.accent))
-                Button { env.export.request() } label: {
-                    Label(env.export.exportButtonTitle, systemImage: "tablecells")
-                        .lineLimit(1).frame(maxWidth: .infinity, maxHeight: .infinity)
-                }
-                .buttonStyle(GoldButtonStyle())
-                .disabled(env.export.isExporting)
-            }
-            SettingsGearButton()
+            if let c = vm.check { CheckChip(check: c).fixedSize() }
         }
     }
 
@@ -97,8 +127,15 @@ struct ReviewScreenWide: View {
     /// Excel order and without sideways scrolling. `required` columns are always shown (Kol Terburuk and Flag
     /// Restrukturisasi are mandatory); `optional` ones are added in this order while the window leaves the Bank
     /// column at least `bankComfort` wide. Restruktur Ke- and Jaminan stay in the side panel only.
+    /// On the iPad, Jenis Fasilitas is left out (it is in the side panel), so the required columns fit the
+    /// narrowest wide window (1000 pt) without clipping.
+    #if os(iOS)
+    static let required: [FacilityColumn] = [.no, .namaBank, .plafond, .outstanding,
+                                             .kolTerburuk, .kolTerkini, .flagRestrukturisasi, .halaman]
+    #else
     static let required: [FacilityColumn] = [.no, .namaBank, .plafond, .outstanding, .jenisFasilitas,
                                              .kolTerburuk, .kolTerkini, .flagRestrukturisasi, .halaman]
+    #endif
     static let optional: [FacilityColumn] = [.pricing, .tanggalJatuhTempo, .tenor, .tanggalAkadTermuda, .kegunaan]
 
     /// The columns shown and the Jenis Fasilitas width for one table width.
@@ -145,6 +182,9 @@ struct ReviewScreenWide: View {
                     pricing: CGFloat = 64, kegunaan: CGFloat = 110, jenis: CGFloat = 120, date: CGFloat = 88,
                     tenor: CGFloat = 52, kol: CGFloat = 50, flagR: CGFloat = 84, hal: CGFloat = 32
         static let cellPad: CGFloat = 0, jenisExtra: CGFloat = 80
+        /// Side panel width. At the narrowest wide window (1000 pt) this leaves 602 pt for the table, and the
+        /// required columns need 588 pt (Bank at its minimum).
+        static let panel: CGFloat = 320, buttonsPriority: Double = 1
         static let rowFont = Font.footnote
         static let amountFont = Font.footnote.monospacedDigit()
         static let headerFont = Font.caption.weight(.bold)
@@ -153,6 +193,7 @@ struct ReviewScreenWide: View {
                     pricing: CGFloat = 64, kegunaan: CGFloat = 110, jenis: CGFloat = 104, date: CGFloat = 84,
                     tenor: CGFloat = 50, kol: CGFloat = 46, flagR: CGFloat = 72, hal: CGFloat = 34
         static let cellPad: CGFloat = 2, jenisExtra: CGFloat = 80
+        static let panel: CGFloat = 340, buttonsPriority: Double = 0
         static let rowFont = Font.callout
         static let amountFont = Theme.amountSmall
         static let headerFont = Font.caption.weight(.bold)

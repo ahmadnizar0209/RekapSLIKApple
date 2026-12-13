@@ -167,6 +167,7 @@ struct SettingsWindowView: View {
                 Text(vm.versionLine).font(.callout).foregroundStyle(Theme.secondaryLabel)
                 Text(Messages.t("X-151")).font(.callout).foregroundStyle(Theme.secondaryLabel)
                     .multilineTextAlignment(.center)
+                SettingsLinks()
             }
             .frame(maxWidth: .infinity).padding(24)
         }
@@ -174,6 +175,19 @@ struct SettingsWindowView: View {
 }
 
 // MARK: - building blocks shared with the iPhone settings screen
+
+/// "Kebijakan Privasi · Bantuan": opens the public privacy policy and support pages in the browser.
+struct SettingsLinks: View {
+    var body: some View {
+        HStack(spacing: 6) {
+            Link(Messages.t("X-163"), destination: AppConfig.privacyPolicyURL)
+            Text(verbatim: "·").foregroundStyle(Theme.secondaryLabel)
+            Link(Messages.t("X-164"), destination: AppConfig.supportURL)
+        }
+        .font(.callout.weight(.semibold))
+        .tint(Theme.accent)
+    }
+}
 
 /// White rounded group of rows with dividers.
 struct SettingsGroup<Content: View>: View {

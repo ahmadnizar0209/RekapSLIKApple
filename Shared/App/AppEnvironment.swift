@@ -26,6 +26,11 @@ enum AppConfig {
     static let appStoreURL = URL(string: "itms-apps://apps.apple.com/search?term=RekapSLIK")!
     #endif
 
+    /// Public support and privacy pages (GitHub Pages, repo ahmadnizar0209/rekapslik-support); the same
+    /// URLs go into App Store Connect.
+    static let supportURL = URL(string: "https://ahmadnizar0209.github.io/rekapslik-support/")!
+    static let privacyPolicyURL = URL(string: "https://ahmadnizar0209.github.io/rekapslik-support/privacy.html")!
+
     // AdMob (iOS free version only). The app ID must also be in the iOS Info.plist as
     // GADApplicationIdentifier (RekapSLIK-iOS/Info.plist); it is read back from there.
     static let adMobAppID = "ca-app-pub-6450219017640890~4518991516"
