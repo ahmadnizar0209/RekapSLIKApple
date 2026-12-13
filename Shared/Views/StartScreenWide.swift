@@ -9,6 +9,7 @@ struct StartScreenWide: View {
 
     var body: some View {
         let vm = env.start!
+        GeometryReader { win in
         HStack(spacing: 0) {
             BrandPanel {
                 // Logo at the top, the title in the middle, the tiles pinned to the bottom (owner layout).
@@ -31,8 +32,10 @@ struct StartScreenWide: View {
                         .padding(.top, 12)
                 }
             }
-            .frame(width: 400)
+            // The brand panel grows with the window (a third of it, 400–560 pt) so the two halves stay in proportion.
+            .frame(width: Self.panelWidth(for: win.size.width))
 
+            GeometryReader { area in
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
                     Text(Messages.t("M-103")).sectionLabelStyle()
@@ -50,8 +53,12 @@ struct StartScreenWide: View {
                     }
                     RecentExportsSection().padding(.top, 14)
                 }
+                .frame(maxWidth: Self.contentMaxWidth(for: area.size.width), alignment: .leading)
                 .padding(.horizontal, 44).padding(.vertical, 40)
-                .frame(maxWidth: 760, alignment: .leading)
+                // Centred both ways in the area right of the panel: no lopsided gap beside the panel and no
+                // empty block under the column on a large window. Taller content still scrolls from the top.
+                .frame(maxWidth: .infinity, minHeight: area.size.height, alignment: .center)
+            }
             }
             .frame(maxWidth: .infinity)
             .background(Theme.background)
@@ -61,6 +68,17 @@ struct StartScreenWide: View {
                 return true
             } isTargeted: { env.start.isDropTargeted = $0 }
         }
+        }
+    }
+
+    /// Widest the debtor tiles, drop zone and recent list get: about 70% of the area right of the panel
+    /// (760–1040 pt), so on a big or full-screen window the column grows instead of floating in empty space.
+    static func contentMaxWidth(for areaWidth: CGFloat) -> CGFloat {
+        min(max(areaWidth * 0.7, 760), 1040)
+    }
+
+    static func panelWidth(for windowWidth: CGFloat) -> CGFloat {
+        min(max(windowWidth * 0.33, 400), 560)
     }
 
     func dropZone(_ vm: StartViewModel) -> some View {

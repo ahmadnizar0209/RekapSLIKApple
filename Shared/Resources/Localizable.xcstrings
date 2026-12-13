@@ -2081,6 +2081,40 @@
         }
       }
     },
+    "X-038" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Worst Kol"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kol Terburuk"
+          }
+        }
+      }
+    },
+    "X-039" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restructure flag"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Flag Restrukturisasi"
+          }
+        }
+      }
+    },
     "X-040" : {
       "extractionState" : "manual",
       "localizations" : {
