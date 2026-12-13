@@ -99,10 +99,12 @@ struct IOSRootView: View {
                         .presentationSizing(.page)
                 }
             }
-            .environment(env)
-            .environment(\.locale, AppLanguage.shared.locale)
             // Pop-ups raised from settings (thank-you, failed, restore) show over the sheet.
             .overlay { DialogHost(showsResultCard: false) }
+            // After the overlay, so DialogHost gets AppEnvironment too: when the iPad app runs on a Mac,
+            // the sheet does not inherit it from the window and DialogHost stopped the app on open.
+            .environment(env)
+            .environment(\.locale, AppLanguage.shared.locale)
         }
     }
 }

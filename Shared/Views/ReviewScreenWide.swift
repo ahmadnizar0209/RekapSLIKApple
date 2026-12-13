@@ -81,9 +81,41 @@ struct ReviewScreenWide: View {
 
     // MARK: table
 
+    /// Column widths and fonts. The Mac values are the original ones; the iPad (landscape) uses its own,
+    /// because iOS text styles are larger (callout 16 pt vs 12 pt on the Mac) and the iPad table card is
+    /// narrower, which squeezed the flexible Bank column to nothing and wrapped the header labels.
+    enum Metrics {
+        #if os(iOS)
+        static let no: CGFloat = 28, jenis: CGFloat = 136, amount: CGFloat = 108, kol: CGFloat = 56, hal: CGFloat = 32
+        static let amountPad: CGFloat = 0
+        static let bankMin: CGFloat? = 80
+        static let headerAmount: CGFloat = 108
+        static let rowFont = Font.footnote
+        static let amountFont = Font.footnote.monospacedDigit()
+        static let headerFont = Font.caption.weight(.bold)
+        static let textLines = 2
+        static let headerLines: Int? = 1, totalsLines: Int? = 1, scale: CGFloat = 0.85
+        /// Dark emerald in both appearances, so the white header text stays readable in dark mode
+        /// (as on the Mac in light mode and in the Excel output).
+        static let headerFill = Color(light: 0x0F5132, dark: 0x0F5132)
+        #else
+        static let no: CGFloat = 36, jenis: CGFloat = 150, amount: CGFloat = 120, kol: CGFloat = 76, hal: CGFloat = 44
+        static let amountPad: CGFloat = 3
+        static let bankMin: CGFloat? = nil
+        static let headerAmount: CGFloat = 120
+        static let rowFont = Font.callout
+        static let amountFont = Theme.amountSmall
+        static let headerFont = Font.caption.weight(.bold)
+        static let textLines = 1
+        static let headerLines: Int? = nil, totalsLines: Int? = nil, scale: CGFloat = 1
+        static let headerFill = Theme.primary
+        #endif
+    }
+
     static let columns: [(String, CGFloat?, Alignment)] = [
-        ("X-030", 36, .leading), ("X-031", nil, .leading), ("X-032", 150, .leading), ("X-033", 120, .trailing),
-        ("X-034", 120, .trailing), ("X-035", 76, .center), ("X-036", 44, .center)]
+        ("X-030", Metrics.no, .leading), ("X-031", nil, .leading), ("X-032", Metrics.jenis, .leading),
+        ("X-033", Metrics.headerAmount, .trailing), ("X-034", Metrics.headerAmount, .trailing),
+        ("X-035", Metrics.kol, .center), ("X-036", Metrics.hal, .center)]
 
     func tableCard(_ vm: ReviewViewModel) -> some View {
         let facs = vm.facilities
@@ -125,35 +157,38 @@ struct ReviewScreenWide: View {
     var header: some View {
         HStack(spacing: 8) {
             ForEach(Self.columns, id: \.0) { c in
-                Text(Messages.t(c.0)).font(.caption.weight(.bold)).foregroundStyle(.white)
-                    .frame(width: c.1, alignment: c.2).frame(maxWidth: c.1 == nil ? .infinity : nil, alignment: c.2)
+                Text(Messages.t(c.0)).font(Metrics.headerFont).foregroundStyle(.white)
+                    .lineLimit(Metrics.headerLines).minimumScaleFactor(Metrics.scale)
+                    .frame(width: c.1, alignment: c.2)
+                    .frame(minWidth: c.1 == nil ? Metrics.bankMin : nil, maxWidth: c.1 == nil ? .infinity : nil, alignment: c.2)
             }
         }
         .padding(.horizontal, 8).padding(.vertical, 7)
-        .background(RoundedRectangle(cornerRadius: 4).fill(Theme.primary))
+        .background(RoundedRectangle(cornerRadius: 4).fill(Metrics.headerFill))
     }
 
     func row(_ f: Facility, number: Int, selected: Bool) -> some View {
         let flagged = f.isOpenFlag
         return HStack(spacing: 8) {
-            cell("\(number)", 36, .leading)
+            cell("\(number)", Metrics.no, .leading)
             HStack(spacing: 6) {
-                Text(f.namaBank).lineLimit(1)
+                Text(f.namaBank).lineLimit(Metrics.textLines)
                 if flagged { Image(systemName: "flag.fill").font(.caption2).foregroundStyle(Theme.flag).accessibilityLabel(Messages.t("M-310")) }
                 if !f.edited.isEmpty { Image(systemName: "pencil").font(.caption2).foregroundStyle(Theme.editedBorder).accessibilityLabel(Messages.t("M-311")) }
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            cell(f.jenisFasilitas.replacingOccurrences(of: "Kredit/Pembiayaan - ", with: ""), 150, .leading)
+            .frame(minWidth: Metrics.bankMin, maxWidth: .infinity, alignment: .leading)
+            cell(f.jenisFasilitas.replacingOccurrences(of: "Kredit/Pembiayaan - ", with: ""), Metrics.jenis, .leading,
+                 lines: Metrics.textLines)
             amountCell(Messages.amount(f.plafond), edited: f.edited.contains(.plafond))
             amountCell(Messages.amount(f.outstanding), edited: f.edited.contains(.outstanding))
-            cell(f.kolTerkini.map(String.init) ?? "", 76, .center)
+            cell(f.kolTerkini.map(String.init) ?? "", Metrics.kol, .center)
             Button { env.review.select(f); env.review.openPage(f.page) } label: {
-                Text("\(f.page)").underline().foregroundStyle(Theme.accent).font(.callout.weight(.semibold))
+                Text("\(f.page)").underline().foregroundStyle(Theme.accent).font(Metrics.rowFont.weight(.semibold))
             }
-            .buttonStyle(.plain).frame(width: 44)
+            .buttonStyle(.plain).frame(width: Metrics.hal)
             .help(Messages.dot("M-312", 1))
         }
-        .font(.callout)
+        .font(Metrics.rowFont)
         .foregroundStyle(Theme.label)
         .padding(.horizontal, 8).padding(.vertical, 8)
         .background(flagged ? Theme.flagBackground : (number % 2 == 0 ? Theme.background.opacity(0.5) : .clear))
@@ -163,13 +198,13 @@ struct ReviewScreenWide: View {
         .onTapGesture { env.review.select(f) }
     }
 
-    func cell(_ s: String, _ w: CGFloat, _ a: Alignment) -> some View {
-        Text(s).lineLimit(1).frame(width: w, alignment: a)
+    func cell(_ s: String, _ w: CGFloat, _ a: Alignment, lines: Int = 1) -> some View {
+        Text(s).lineLimit(lines).frame(width: w, alignment: a)
     }
 
     func amountCell(_ s: String, edited: Bool) -> some View {
-        Text(s).font(Theme.amountSmall).lineLimit(1).frame(width: 120, alignment: .trailing)
-            .padding(.horizontal, 3).padding(.vertical, 2)
+        Text(s).font(Metrics.amountFont).lineLimit(1).minimumScaleFactor(Metrics.scale).frame(width: Metrics.amount, alignment: .trailing)
+            .padding(.horizontal, Metrics.amountPad).padding(.vertical, 2)
             .background(RoundedRectangle(cornerRadius: 3).fill(edited ? Theme.edited : .clear))
             .overlay(RoundedRectangle(cornerRadius: 3).stroke(edited ? Theme.editedBorder : .clear))
     }
@@ -178,13 +213,15 @@ struct ReviewScreenWide: View {
         let plafond = facs.reduce(Rupiah(0)) { $0 + ($1.plafond ?? 0) }
         let out = facs.reduce(Rupiah(0)) { $0 + ($1.outstanding ?? 0) }
         return HStack(spacing: 8) {
-            Text("").frame(width: 36)
-            Text(Messages.t("X-037")).font(.callout.weight(.bold)).frame(maxWidth: .infinity, alignment: .leading)
-            Text("").frame(width: 150)
-            Text(Messages.amount(plafond)).font(Theme.amountSmall.weight(.bold)).frame(width: 120, alignment: .trailing).padding(.horizontal, 3)
-            Text(Messages.amount(out)).font(Theme.amountSmall.weight(.bold)).frame(width: 120, alignment: .trailing).padding(.horizontal, 3)
-            Text("").frame(width: 76)
-            Text("").frame(width: 44)
+            Text("").frame(width: Metrics.no)
+            Text(Messages.t("X-037")).font(Metrics.rowFont.weight(.bold)).frame(minWidth: Metrics.bankMin, maxWidth: .infinity, alignment: .leading)
+            Text("").frame(width: Metrics.jenis)
+            Text(Messages.amount(plafond)).font(Metrics.amountFont.weight(.bold)).lineLimit(Metrics.totalsLines).minimumScaleFactor(Metrics.scale)
+                .frame(width: Metrics.amount, alignment: .trailing).padding(.horizontal, Metrics.amountPad)
+            Text(Messages.amount(out)).font(Metrics.amountFont.weight(.bold)).lineLimit(Metrics.totalsLines).minimumScaleFactor(Metrics.scale)
+                .frame(width: Metrics.amount, alignment: .trailing).padding(.horizontal, Metrics.amountPad)
+            Text("").frame(width: Metrics.kol)
+            Text("").frame(width: Metrics.hal)
         }
         .foregroundStyle(Theme.label)
         .padding(.horizontal, 8).padding(.vertical, 9)

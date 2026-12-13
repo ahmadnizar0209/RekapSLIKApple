@@ -1,5 +1,7 @@
 // Side panel of the review screen: the selected facility's fields, flag reason, "Tandai sudah dicek",
 // "Buka halaman {n}" and Save; or the iDeb page viewer (page in the side panel, < > and zoom).
+// On the iPad (landscape) the page opens over the screen in the iPhone's page sheet (PagePeek) instead
+// of in the side panel, which was too small to read; the Mac keeps the side-panel viewer.
 import SwiftUI
 import SLIKEngine
 #if canImport(AppKit)
@@ -10,11 +12,30 @@ import UIKit
 
 struct FacilityDetailPanel: View {
     @Environment(AppEnvironment.self) private var env
+    #if os(iOS)
+    @State private var detent: PresentationDetent = .large
+    #endif
 
     var body: some View {
         let vm = env.review!
+        #if os(iOS)
+        panel(vm)
+            .sheet(isPresented: Binding(get: { env.review?.pageViewer != nil },
+                                        set: { if !$0 { env.review?.closePage() } })) {
+                // Same view as the iPhone peek; on the iPad it opens at full page size, so the
+                // "Buka halaman penuh" link (shown only below .large) stays hidden.
+                PagePeek(detent: $detent, total: vm.document?.source.pageCount ?? 0)
+                    .presentationDetents([.medium, .large], selection: $detent)
+                    .presentationSizing(.page)
+            }
+        #else
+        panel(vm)
+        #endif
+    }
+
+    func panel(_ vm: ReviewViewModel) -> some View {
         Group {
-            if let pv = vm.pageViewer {
+            if let pv = vm.pageViewer, Self.pageInPanel {
                 PageViewer(state: pv, total: vm.document?.source.pageCount ?? 0)
             } else if let f = vm.selectedFacility {
                 editor(vm, f)
@@ -29,6 +50,12 @@ struct FacilityDetailPanel: View {
         .card(padding: 14)
         .frame(maxHeight: .infinity)
     }
+
+    #if os(iOS)
+    static let pageInPanel = false
+    #else
+    static let pageInPanel = true
+    #endif
 
     func editor(_ vm: ReviewViewModel, _ f: Facility) -> some View {
         @Bindable var vm = vm

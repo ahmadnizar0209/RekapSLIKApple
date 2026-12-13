@@ -38,14 +38,23 @@ struct ReviewScreenCompact: View {
                 .padding(16)
             }
             HStack(spacing: 10) {
-                Button { env.review.goHome() } label: { Label(Messages.t("X-081"), systemImage: "house") }
-                    .buttonStyle(SecondaryButtonStyle(tint: Theme.accent)).fixedSize()
+                // Two equal halves of the same height: each label stretches to fill the
+                // row (whose height the HStack's fixedSize below caps at the taller button).
+                Button { env.review.goHome() } label: {
+                    Label(Messages.t("X-081"), systemImage: "house")
+                        .lineLimit(1).minimumScaleFactor(0.7)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                }
+                .buttonStyle(SecondaryButtonStyle(tint: Theme.accent))
                 Button { env.export.request() } label: {
-                    Label(env.export.exportButtonTitle, systemImage: "tablecells").frame(maxWidth: .infinity)
+                    Label(env.export.exportButtonTitle, systemImage: "tablecells")
+                        .lineLimit(1).minimumScaleFactor(0.7)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
                 .buttonStyle(GoldButtonStyle())
                 .disabled(env.export.isExporting)
             }
+            .fixedSize(horizontal: false, vertical: true)
             .padding(.horizontal, 16).padding(.vertical, 10)
         }
         .background(Theme.background)

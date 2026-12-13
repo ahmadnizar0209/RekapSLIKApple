@@ -115,9 +115,10 @@ struct FacilityEditSheet: View {
     }
 }
 
-/// Quick peek of the iDeb page (half sheet); "Buka halaman penuh" opens it to full height.
+/// Quick peek of the iDeb page (half sheet); "Buka halaman penuh" opens it to full height; "Selesai" closes it.
 struct PagePeek: View {
     @Environment(AppEnvironment.self) private var env
+    @Environment(\.dismiss) private var dismiss
     @Binding var detent: PresentationDetent
     var total: Int
 
@@ -130,6 +131,11 @@ struct PagePeek: View {
                 if detent != .large {
                     Button(Messages.t("M-406")) { detent = .large }.buttonStyle(LinkButtonStyle())
                 }
+                // "Selesai" closes the page and returns to the review (iPad) or the edit form (iPhone);
+                // the sheet's dismissal clears the page viewer.
+                Button(Messages.t("M-515")) { dismiss() }
+                    .buttonStyle(.borderedProminent).tint(Theme.accent)
+                    .keyboardShortcut(.cancelAction)
             }
             Text(Messages.t("M-405")).font(.caption).foregroundStyle(Theme.secondaryLabel)
             ScrollView([.vertical, .horizontal]) {
