@@ -303,3 +303,62 @@ struct SettingsGearButton: View {
         #endif
     }
 }
+
+/// Scroll view for the iDeb page that can also be moved by dragging it with the mouse (click and drag), in
+/// every direction, which a plain ScrollView does not do on a Mac. Touch screens already move it with a
+/// finger, so there `dragPans` is off. Trackpad / mouse-wheel scrolling works everywhere.
+/// Drag-to-move needs iOS 18 / macOS 15; on macOS 14 the page only scrolls.
+struct PageScrollView<Content: View>: View {
+    var dragPans: Bool = PointerDevice.isMac
+    @ViewBuilder var content: Content
+
+    var body: some View {
+        if #available(iOS 18, macOS 15, *) {
+            DragPanScrollView(dragPans: dragPans, content: content)
+        } else {
+            ScrollView([.vertical, .horizontal]) { content }
+        }
+    }
+}
+
+enum PointerDevice {
+    /// The Mac app, or the iPad app running on a Mac.
+    static var isMac: Bool {
+        #if os(macOS)
+        return true
+        #else
+        return ProcessInfo.processInfo.isiOSAppOnMac || ProcessInfo.processInfo.isMacCatalystApp
+        #endif
+    }
+}
+
+@available(iOS 18, macOS 15, *)
+private struct DragPanScrollView<Content: View>: View {
+    var dragPans: Bool
+    var content: Content
+    @State private var position = ScrollPosition()
+    @State private var geometry: ScrollGeometry?
+    /// Scroll offset when the drag started; nil while no drag is going on.
+    @State private var dragStart: CGPoint?
+
+    var body: some View {
+        ScrollView([.vertical, .horizontal]) { content }
+            .scrollPosition($position)
+            .onScrollGeometryChange(for: ScrollGeometry.self, of: { $0 }) { _, g in geometry = g }
+            .gesture(
+                DragGesture(minimumDistance: 2)
+                    .onChanged { v in
+                        guard let g = geometry else { return }
+                        let start = dragStart ?? g.contentOffset
+                        if dragStart == nil { dragStart = start }
+                        // Keep the page inside the scroll range (the content moves with the pointer).
+                        let minX = -g.contentInsets.leading, minY = -g.contentInsets.top
+                        let maxX = max(minX, g.contentSize.width - g.containerSize.width + g.contentInsets.trailing)
+                        let maxY = max(minY, g.contentSize.height - g.containerSize.height + g.contentInsets.bottom)
+                        position.scrollTo(point: CGPoint(x: min(maxX, max(minX, start.x - v.translation.width)),
+                                                         y: min(maxY, max(minY, start.y - v.translation.height))))
+                    }
+                    .onEnded { _ in dragStart = nil },
+                including: dragPans ? .all : .subviews)
+    }
+}

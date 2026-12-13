@@ -13,13 +13,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "SLIK Summary: Accurate and Fast"
+            "value" : "SLIK Summary:\nFast and Accurate"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rekap SLIK: Akurat dan Cepat"
+            "value" : "Rekap SLIK:\nCepat dan Akurat"
           }
         }
       }

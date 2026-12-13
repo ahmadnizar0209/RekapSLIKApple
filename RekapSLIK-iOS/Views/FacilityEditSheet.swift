@@ -87,6 +87,9 @@ struct FacilityEditSheet: View {
                 .sheet(isPresented: $peek, onDismiss: { env.review.closePage() }) {
                     PagePeek(detent: $detent, total: vm.document?.source.pageCount ?? 0)
                         .presentationDetents([.medium, .large], selection: $detent)
+                        // Passed on explicitly: on a Mac the sheet does not inherit AppEnvironment.
+                        .environment(env)
+                        .environment(\.locale, AppLanguage.shared.locale)
                 }
             }
         }
@@ -116,11 +119,16 @@ struct FacilityEditSheet: View {
 }
 
 /// Quick peek of the iDeb page (half sheet); "Buka halaman penuh" opens it to full height; "Selesai" closes it.
+/// Zoom: pinch on the page, or − / + (also Cmd - / Cmd + with a keyboard), 50% to 300%; 100% = sheet width.
 struct PagePeek: View {
     @Environment(AppEnvironment.self) private var env
     @Environment(\.dismiss) private var dismiss
     @Binding var detent: PresentationDetent
     var total: Int
+    /// What "Selesai" does; nil = close the sheet. The iPad's floating panel passes its own.
+    var close: (() -> Void)? = nil
+    /// Zoom when the pinch started; nil while no pinch is going on.
+    @State private var pinchStart: Double?
 
     var body: some View {
         let pv = env.review.pageViewer
@@ -133,15 +141,30 @@ struct PagePeek: View {
                 }
                 // "Selesai" closes the page and returns to the review (iPad) or the edit form (iPhone);
                 // the sheet's dismissal clears the page viewer.
-                Button(Messages.t("M-515")) { dismiss() }
+                Button(Messages.t("M-515")) { if let close { close() } else { dismiss() } }
                     .buttonStyle(.borderedProminent).tint(Theme.accent)
                     .keyboardShortcut(.cancelAction)
             }
-            Text(Messages.t("M-405")).font(.caption).foregroundStyle(Theme.secondaryLabel)
-            ScrollView([.vertical, .horizontal]) {
+            HStack(spacing: 6) {
+                Text(Messages.t("M-405")).font(.caption).foregroundStyle(Theme.secondaryLabel)
+                Spacer()
+                Button { env.review.zoom(-0.25) } label: { Image(systemName: "minus.magnifyingglass") }
+                    .disabled((pv?.zoom ?? 1) <= 0.5)
+                    .keyboardShortcut("-", modifiers: .command)
+                    .accessibilityLabel(Messages.t("X-094"))
+                Text(verbatim: "\(Int((pv?.zoom ?? 1) * 100))%").font(.caption.monospacedDigit())
+                    .foregroundStyle(Theme.secondaryLabel).frame(minWidth: 40)
+                Button { env.review.zoom(0.25) } label: { Image(systemName: "plus.magnifyingglass") }
+                    .disabled((pv?.zoom ?? 1) >= 3)
+                    .keyboardShortcut("=", modifiers: .command)
+                    .accessibilityLabel(Messages.t("X-093"))
+            }
+            .font(.body.weight(.semibold)).tint(Theme.accent)
+            // Scrolls, and on a Mac the page can also be moved by click-and-drag.
+            PageScrollView {
                 if let img = pv?.image, let image = PageViewer.image(img.png) {
                     image.resizable().interpolation(.high).aspectRatio(contentMode: .fit)
-                        .containerRelativeFrame(.horizontal)
+                        .containerRelativeFrame(.horizontal) { w, _ in w * (pv?.zoom ?? 1) }
                         .background(.white)
                 } else if pv?.failed == true {
                     Image(systemName: "doc.questionmark").font(.largeTitle).foregroundStyle(Theme.secondaryLabel).padding(40)
@@ -151,6 +174,16 @@ struct PagePeek: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(RoundedRectangle(cornerRadius: Theme.smallRadius).fill(Theme.background))
+            // Pinch to zoom (trackpad pinch on a Mac); the view model keeps it within 50%–300%.
+            .simultaneousGesture(
+                MagnifyGesture()
+                    .onChanged { g in
+                        let start = pinchStart ?? (pv?.zoom ?? 1)
+                        if pinchStart == nil { pinchStart = start }
+                        env.review.zoom(start * g.magnification - (env.review.pageViewer?.zoom ?? 1))
+                    }
+                    .onEnded { _ in pinchStart = nil }
+            )
             HStack {
                 Button { env.review.stepPage(-1) } label: { Label(Messages.pair("M-407", 0), systemImage: "chevron.left") }
                     .disabled((pv?.page ?? 1) <= 1)
@@ -163,5 +196,97 @@ struct PagePeek: View {
             .font(.callout.weight(.semibold))
         }
         .padding(16)
+    }
+}
+
+/// The iDeb page on the iPad (wide layout, also the iPad app on a Mac): a panel floating over the review
+/// screen instead of a fixed sheet. Drag the bar on top to move it, the corner at bottom right to resize it;
+/// the table stays usable behind it. Inside: the same page view as the iPhone (PagePeek), "Selesai" / Esc closes.
+struct FloatingPagePanel: View {
+    @Environment(AppEnvironment.self) private var env
+    /// Panel centre relative to the screen centre, and its size; nil = not moved / resized yet.
+    @State private var offset: CGSize = .zero
+    @State private var size: CGSize?
+    @State private var moveStart: CGSize?
+    @State private var resizeStart: CGSize?
+    static let minSize = CGSize(width: 380, height: 420)
+
+    var body: some View {
+        GeometryReader { geo in
+            if let vm = env.review, vm.pageViewer != nil {
+                let area = geo.size
+                let s = clampSize(size ?? CGSize(width: min(760, area.width * 0.6), height: area.height - 40), in: area)
+                let o = clampOffset(offset, size: s, in: area)
+                VStack(spacing: 0) {
+                    moveBar(area: area, size: s)
+                    PagePeek(detent: .constant(.large), total: vm.document?.source.pageCount ?? 0,
+                             close: { env.review?.closePage() })
+                        .padding(.top, -8)
+                }
+                .frame(width: s.width, height: s.height)
+                .overlay(alignment: .bottomTrailing) { resizeHandle(area: area, size: s) }
+                .background(RoundedRectangle(cornerRadius: 16).fill(Theme.surface))
+                .clipShape(RoundedRectangle(cornerRadius: 16))
+                .overlay(RoundedRectangle(cornerRadius: 16).stroke(Theme.line))
+                .shadow(color: .black.opacity(0.25), radius: 18, y: 6)
+                .position(x: area.width / 2 + o.width, y: area.height / 2 + o.height)
+                .transition(.opacity)
+            }
+        }
+    }
+
+    /// Grab bar: dragging it moves the panel (kept so the bar stays on screen).
+    func moveBar(area: CGSize, size: CGSize) -> some View {
+        Capsule().fill(Theme.secondaryLabel.opacity(0.5)).frame(width: 44, height: 5)
+            .frame(maxWidth: .infinity).frame(height: 22)
+            .contentShape(Rectangle())
+            // Measured on the screen, not on the bar / handle itself: they move with the panel, so a local
+            // translation fed back into itself and the panel flickered while being dragged.
+            .gesture(DragGesture(minimumDistance: 1, coordinateSpace: .global)
+                .onChanged { v in
+                    let start = moveStart ?? clampOffset(offset, size: size, in: area)
+                    if moveStart == nil { moveStart = start }
+                    offset = clampOffset(CGSize(width: start.width + v.translation.width,
+                                                height: start.height + v.translation.height), size: size, in: area)
+                }
+                .onEnded { _ in moveStart = nil })
+            .accessibilityHidden(true)
+    }
+
+    /// Corner handle: dragging it resizes the panel, its top-left corner staying in place.
+    func resizeHandle(area: CGSize, size: CGSize) -> some View {
+        Image(systemName: "arrow.up.left.and.arrow.down.right")
+            .font(.caption.weight(.bold)).foregroundStyle(Theme.secondaryLabel)
+            .frame(width: 28, height: 28)
+            .background(Circle().fill(Theme.background))
+            .padding(6)
+            .contentShape(Rectangle())
+            // Measured on the screen, not on the bar / handle itself: they move with the panel, so a local
+            // translation fed back into itself and the panel flickered while being dragged.
+            .gesture(DragGesture(minimumDistance: 1, coordinateSpace: .global)
+                .onChanged { v in
+                    let start = resizeStart ?? size
+                    if resizeStart == nil { resizeStart = start }
+                    let new = clampSize(CGSize(width: start.width + v.translation.width,
+                                               height: start.height + v.translation.height), in: area)
+                    // Grow to the right / down: move the centre by half the change.
+                    let cur = clampSize(self.size ?? size, in: area)
+                    offset.width += (new.width - cur.width) / 2
+                    offset.height += (new.height - cur.height) / 2
+                    self.size = new
+                }
+                .onEnded { _ in resizeStart = nil })
+            .accessibilityHidden(true)
+    }
+
+    func clampSize(_ s: CGSize, in area: CGSize) -> CGSize {
+        CGSize(width: min(max(s.width, Self.minSize.width), max(Self.minSize.width, area.width - 16)),
+               height: min(max(s.height, Self.minSize.height), max(Self.minSize.height, area.height - 16)))
+    }
+
+    /// Keeps the whole panel inside the screen.
+    func clampOffset(_ o: CGSize, size: CGSize, in area: CGSize) -> CGSize {
+        let mx = max(0, (area.width - size.width) / 2), my = max(0, (area.height - size.height) / 2)
+        return CGSize(width: min(mx, max(-mx, o.width)), height: min(my, max(-my, o.height)))
     }
 }

@@ -58,7 +58,12 @@ struct ReviewScreenCompact: View {
             .padding(.horizontal, 16).padding(.vertical, 10)
         }
         .background(Theme.background)
-        .sheet(isPresented: $editing, onDismiss: { env.review.closePage() }) { FacilityEditSheet() }
+        .sheet(isPresented: $editing, onDismiss: { env.review.closePage() }) {
+            // Passed on explicitly: when the iPad app runs on a Mac, the sheet does not inherit AppEnvironment.
+            FacilityEditSheet()
+                .environment(env)
+                .environment(\.locale, AppLanguage.shared.locale)
+        }
         .onChange(of: vm.identityCount) { _, n in
             if case .identity(let i) = tab, i >= n { tab = .facilities }
         }

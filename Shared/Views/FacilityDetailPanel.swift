@@ -1,8 +1,8 @@
 // Side panel of the review screen: the selected facility's fields, flag reason, "Tandai sudah dicek",
-// "Buka halaman {n}" and Save. The iDeb page ("Hal." / "Buka halaman {n}") opens over the screen in a
-// sheet instead of in the side panel, which was too small to read: on the iPad (landscape) the iPhone's
-// page sheet (PagePeek); on the Mac a resizable sheet (PageViewer) with zoom, Sebelumnya / Berikutnya and
-// "Selesai" (Esc).
+// "Buka halaman {n}" and Save. The iDeb page ("Hal." / "Buka halaman {n}") opens outside the side panel,
+// which was too small to read, in a preview the user can move and resize: on the Mac its own window
+// (PageViewer in the "ideb-page" Window scene); on the iPad (landscape, also the iPad app on a Mac) a
+// floating panel over the review screen (FloatingPagePanel, shown by ReviewScreenWide).
 import SwiftUI
 import SLIKEngine
 #if canImport(AppKit)
@@ -13,31 +13,20 @@ import UIKit
 
 struct FacilityDetailPanel: View {
     @Environment(AppEnvironment.self) private var env
-    #if os(iOS)
-    @State private var detent: PresentationDetent = .large
+    #if os(macOS)
+    @Environment(\.openWindow) private var openWindow
     #endif
 
     var body: some View {
         let vm = env.review!
-        #if os(iOS)
+        #if os(macOS)
+        // Opening a page (or another page) brings the page window up; it closes itself when the page is closed.
         panel(vm)
-            .sheet(isPresented: Binding(get: { env.review?.pageViewer != nil },
-                                        set: { if !$0 { env.review?.closePage() } })) {
-                // Same view as the iPhone peek; on the iPad it opens at full page size, so the
-                // "Buka halaman penuh" link (shown only below .large) stays hidden.
-                PagePeek(detent: $detent, total: vm.document?.source.pageCount ?? 0)
-                    .presentationDetents([.medium, .large], selection: $detent)
-                    .presentationSizing(.page)
+            .onChange(of: vm.pageViewer?.page) { _, page in
+                if page != nil { openWindow(id: PageWindow.id) }
             }
         #else
         panel(vm)
-            .sheet(isPresented: Binding(get: { env.review?.pageViewer != nil },
-                                        set: { if !$0 { env.review?.closePage() } })) {
-                if let pv = env.review?.pageViewer {
-                    PageViewer(state: pv, total: vm.document?.source.pageCount ?? 0)
-                        .environment(env)
-                }
-            }
         #endif
     }
 
@@ -137,7 +126,31 @@ struct FacilityDetailPanel: View {
     }
 }
 
-/// The iDeb page in a sheet on the Mac (rendered from the PDF in memory; nothing is saved). Same layout
+#if os(macOS)
+/// Content of the Mac's page window ("ideb-page" Window scene): a normal window, so it can be moved anywhere
+/// (also to another screen) and resized. Closing it (Selesai, Esc, the close button) closes the page; when
+/// the page is closed from the app (leaving the review), the window closes too.
+struct PageWindow: View {
+    static let id = "ideb-page"
+    @Environment(AppEnvironment.self) private var env
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        Group {
+            if let vm = env.review, let pv = vm.pageViewer {
+                PageViewer(state: pv, total: vm.document?.source.pageCount ?? 0)
+            } else {
+                // Nothing to show (e.g. the window was reopened from the Window menu or at launch).
+                Color.clear.frame(width: 1, height: 1).onAppear { dismiss() }
+            }
+        }
+        .onChange(of: env.review?.pageViewer == nil) { _, closed in if closed { dismiss() } }
+        .onDisappear { env.review?.closePage() }
+    }
+}
+#endif
+
+/// The iDeb page on the Mac, in its own window (rendered from the PDF in memory; nothing is saved). Same layout
 /// as the iPhone / iPad page sheet (PagePeek): title and green "Selesai" on top, the page at the sheet's
 /// width, Sebelumnya / Halaman x / y / Berikutnya below; plus the Mac's zoom buttons.
 struct PageViewer: View {
@@ -145,6 +158,8 @@ struct PageViewer: View {
     @Environment(\.dismiss) private var dismiss
     var state: PageViewerState
     var total: Int
+    /// Zoom when the trackpad pinch started; nil while no pinch is going on.
+    @State private var pinchStart: Double?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -152,9 +167,11 @@ struct PageViewer: View {
                 Text(Messages.f("M-401", state.page)).font(.headline).foregroundStyle(Theme.label)
                 Spacer()
                 Button { env.review.zoom(-0.25) } label: { Image(systemName: "minus") }
+                    .keyboardShortcut("-", modifiers: .command)
                     .help(Messages.t("X-094")).accessibilityLabel(Messages.t("X-094"))
                 Text(verbatim: "\(Int(state.zoom * 100))%").font(.caption.monospacedDigit()).foregroundStyle(Theme.secondaryLabel).frame(width: 44)
                 Button { env.review.zoom(0.25) } label: { Image(systemName: "plus") }
+                    .keyboardShortcut("=", modifiers: .command)
                     .help(Messages.t("X-093")).accessibilityLabel(Messages.t("X-093"))
                 // "Selesai" (or Esc) closes the page and returns to the review; the sheet's dismissal
                 // clears the page viewer.
@@ -163,7 +180,8 @@ struct PageViewer: View {
                     .keyboardShortcut(.cancelAction)
                     .padding(.leading, 8)
             }
-            ScrollView([.vertical, .horizontal]) {
+            // Scrolls, and on a Mac the page can also be moved by click-and-drag.
+            PageScrollView {
                 if let img = state.image, let image = Self.image(img.png) {
                     // 100% = the page fills the sheet's width; zoom scales from there.
                     image.resizable().interpolation(.high).aspectRatio(contentMode: .fit)
@@ -179,6 +197,16 @@ struct PageViewer: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(RoundedRectangle(cornerRadius: Theme.smallRadius).fill(Theme.background))
+            // Trackpad pinch zooms too; the view model keeps it within 50%–300%.
+            .simultaneousGesture(
+                MagnifyGesture()
+                    .onChanged { g in
+                        let start = pinchStart ?? state.zoom
+                        if pinchStart == nil { pinchStart = start }
+                        env.review.zoom(start * g.magnification - (env.review.pageViewer?.zoom ?? 1))
+                    }
+                    .onEnded { _ in pinchStart = nil }
+            )
             HStack {
                 Button { env.review.stepPage(-1) } label: { Label(Messages.pair("M-407", 0), systemImage: "chevron.left") }
                     .disabled(state.page <= 1)

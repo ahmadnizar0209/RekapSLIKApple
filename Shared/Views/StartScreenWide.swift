@@ -15,8 +15,9 @@ struct StartScreenWide: View {
                 // Logo at the top, the title in the middle, the tiles pinned to the bottom (owner layout).
                 BrandHeader()
                 Spacer(minLength: 40)
+                // Two lines exactly ("Rekap SLIK:" / "Cepat dan Akurat"): shrink a little rather than wrap a third line.
                 Text(Messages.t("M-101")).font(Theme.heroTitle).foregroundStyle(Theme.onBrand)
-                    .fixedSize(horizontal: false, vertical: true)
+                    .lineLimit(2).minimumScaleFactor(0.75)
                 Spacer(minLength: 40)
                 HStack(alignment: .top, spacing: 12) {
                     HeroTile(value: Messages.t("X-001"), caption: Messages.t("X-002"))

@@ -56,6 +56,17 @@ struct RekapSLIKMacApp: App {
             }
         }
 
+        // The iDeb page preview: its own window, movable and resizable (opened from the review screen).
+        Window("iDeb", id: PageWindow.id) {
+            PageWindow()
+                .environment(env)
+                .environment(\.locale, AppLanguage.shared.locale)
+                .preferredColorScheme(env.settings.appearance == .light ? .light : (env.settings.appearance == .dark ? .dark : nil))
+        }
+        .defaultSize(width: 760, height: 900)
+        .defaultPosition(.trailing)
+        .windowResizability(.contentMinSize)
+
         Settings {
             SettingsWindowView(close: { NSApp.keyWindow?.close() })
                 .environment(env)

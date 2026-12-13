@@ -20,6 +20,10 @@ struct ReviewScreenWide: View {
         .padding(18)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .background(Theme.background)
+        #if os(iOS)
+        // iPad (and the iPad app on a Mac): the iDeb page floats over the review, movable and resizable.
+        .overlay { FloatingPagePanel() }
+        #endif
     }
 
     // MARK: top bar
