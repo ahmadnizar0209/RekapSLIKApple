@@ -8,9 +8,8 @@
 // - Flag Restrukturisasi / Restruktur Ke- from Frekuensi Restrukturisasi
 // - per identity: Jumlah Kreditur (distinct lenders), Total Outstanding, Kol Terburuk 12 Bulan,
 //   Flag Restrukturisasi
-// Guarantee-type facilities (Bank Garansi, L/C, ...) are not read yet: the approved prototype and the
-// answer key cover Kredit/Pembiayaan blocks only. Adding them would change totals, so it waits for an
-// answer-key update.
+// Kredit/Pembiayaan and Garansi Yang Diberikan blocks are read (the Ringkasan Baki Debet total counts
+// both). Irrevocable L/C, Surat Berharga and Fasilitas Lain are not read yet (no sample iDeb has them).
 import Foundation
 
 public enum RulesEngine {

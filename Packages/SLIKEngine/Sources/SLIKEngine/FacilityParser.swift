@@ -1,6 +1,9 @@
 // Reads the facility blocks ("Kredit/Pembiayaan" up to "Agunan"): lender, Baki Debet, fields,
 // Kondisi, the 24-month Kol history, the page number, and the Ringkasan Fasilitas Baki Debet total.
 // PoC Parser.swift, facility half; patterns unchanged.
+// Also reads "Garansi Yang Diberikan" blocks (bank guarantees): Nominal is the outstanding, Tanggal
+// Diterbitkan starts the tenor, Tujuan Garansi fills Kegunaan, no pricing or restructuring is printed.
+// A block also ends at the next section header, so an empty section never borrows the next one's fields.
 import Foundation
 
 /// One facility block as printed (all conditions, before the active filter).
@@ -40,6 +43,21 @@ public enum FacilityParser {
     static let rxRows = Rx(#"^(?:Tunggakan)?\s+((?:\d+\s+\d+\s+){2,}\d+\s+\d+)\s*$"#, multiline: true)
     static let rxBankCode = Rx(#"^\d+ - "#)
     static let rxBaki = Rx(#"^Baki Debet\s+(.+)$"#, multiline: true)
+    static let rxGaransi = Rx(#"^Garansi Yang Diberikan\s*\n"#, multiline: true)
+    static let rxGaransiHdr = Rx(#"Nama LJK.*\n\s*\n?\s*(\d+ - .+?)\s{2,}(.+?)\s{2,}(Rp [\d.,]+)"#)
+    /// Kol history of a guarantee: one Kol per month (no days-past-due column).
+    static let rxGaransiRows = Rx(#"^\s+(\d(?:\s+\d)+)\s*$"#, multiline: true)
+    /// Section headers that end a block (the iDeb spells the L/C header "Irrecovable").
+    static let rxNextSection = Rx(#"^(?:Kredit/Pembiayaan|Irre[cv]o[cv]able L/C|Garansi Yang Diberikan|Surat Berharga|Fasilitas Lain)\s*$"#, multiline: true)
+
+    /// Text after `start` up to "\nAgunan" or the next section header, whichever comes first.
+    static func block(_ pg: NSString, from start: Int) -> NSString {
+        var blk = pg.substring(from: start)
+        let e = blk.py_find("\nAgunan")
+        blk = blk.py_slice(nil, e > 0 ? e : nil)
+        if let n = rxNextSection.search(blk as NSString) { blk = blk.py_slice(nil, n.start) }
+        return blk as NSString
+    }
 
     public static func parse(_ text: String, isCancelled: () -> Bool = { false }) throws -> ParsedFacilities {
         let pages = text.components(separatedBy: "\u{0C}")
@@ -48,10 +66,13 @@ public enum FacilityParser {
             if isCancelled() { throw EngineError.cancelled }
             let pg = pgs as NSString
             for m in rxKredit.finditer(pg) {
-                var blk = pg.substring(from: m.end)
-                let e = blk.py_find("\nAgunan")
-                blk = blk.py_slice(nil, e > 0 ? e : nil)
-                records.append(record(blk as NSString, page: i + 1))
+                records.append(record(block(pg, from: m.end), page: i + 1))
+            }
+            for m in rxGaransi.finditer(pg) {
+                let blk = block(pg, from: m.end)
+                // An empty section (header only) has no lender line: nothing to read.
+                guard let hdr = rxGaransiHdr.search(blk) else { continue }
+                records.append(guarantee(blk, header: hdr, page: i + 1))
             }
         }
         var ringkasan: Rupiah? = nil
@@ -114,6 +135,49 @@ public enum FacilityParser {
             kolTerkini: kn,
             restrukturisasi: (frek == "" || frek == "0") ? "Tidak" : "Ya",
             restrukturKe: rke,
+            akadEmpty: akhir.isEmpty && awal.isEmpty,
+            unreadable: unreadable,
+            unusual: unusual)
+    }
+
+    static func guarantee(_ b: NSString, header hdr: RxMatch, page: Int) -> FacilityRecord {
+        let field = { (label: String, date: Bool) in ValueParsers.field(b, label, date: date) }
+        var unreadable = false, unusual = false
+        let kols = rxGaransiRows.finditer(b).flatMap { r in
+            r.gs(1).split(whereSeparator: { $0.isWhitespace }).compactMap { Int($0) }
+        }
+        let last12 = Array(kols.suffix(12))
+        let akhir = field("Tanggal Akad Akhir", true), awal = field("Tanggal Akad Awal", true)
+        let terbit = ValueParsers.iDebDate(field("Tanggal Diterbitkan", true))
+        let jt = ValueParsers.iDebDate(field("Tanggal Jatuh Tempo", true))
+        let kq = field("Kualitas", false)
+        let kn: Int? = kq.first.flatMap { $0.isASCII && $0.isNumber ? Int(String($0)) : nil }
+        if !kq.isEmpty && kn == nil { unreadable = true }
+        let tenor = RulesEngine.tenor(from: terbit, to: jt)
+        if let t = tenor, t < 0 { unusual = true }
+        let plafonText = field("Plafon", false)
+        let plafon = ValueParsers.amount(plafonText)
+        if plafon == nil && !plafonText.replacingOccurrences(of: "Rp", with: "").py_strip.isEmpty { unreadable = true }
+        let baki = ValueParsers.amount(hdr.gs(3))
+        if baki == nil { unreadable = true }
+        let kolw = last12.isEmpty ? kn : last12.max()
+        for k in [kolw, kn].compactMap({ $0 }) where !(1...5).contains(k) { unusual = true }
+        return FacilityRecord(
+            page: page,
+            bank: rxBankCode.sub(hdr.gs(1), ""),
+            bakiDebet: baki,
+            kondisi: field("Kondisi", false),
+            plafon: plafon,
+            pricing: nil,
+            kegunaan: field("Tujuan Garansi", false),
+            jenis: "Garansi Yang Diberikan - " + field("Jenis Garansi", false),
+            akad: ValueParsers.iDebDate(akhir.isEmpty ? awal : akhir),
+            jatuhTempo: jt,
+            tenor: tenor,
+            kolTerburuk: kolw,
+            kolTerkini: kn,
+            restrukturisasi: "Tidak",
+            restrukturKe: 0,
             akadEmpty: akhir.isEmpty && awal.isEmpty,
             unreadable: unreadable,
             unusual: unusual)

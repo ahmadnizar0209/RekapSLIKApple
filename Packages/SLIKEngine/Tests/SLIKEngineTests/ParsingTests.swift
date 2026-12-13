@@ -150,6 +150,50 @@ final class ParsingTests: XCTestCase {
         XCTAssertTrue(r.unreadable)
     }
 
+    /// "Garansi Yang Diberikan" blocks (fictitious): Nominal is the outstanding, empty sections and closed
+    /// guarantees add nothing, and an empty Kredit/Pembiayaan section does not borrow the guarantee's fields.
+    func testGuaranteeBlocks() throws {
+        let pad = Fixtures.pad
+        func garansi(_ bank: String, _ nominal: String, _ kondisi: String) -> String {
+            var b = "Garansi Yang Diberikan\n\n"
+            b += pad([("Nama LJK", 5), ("Cabang", 40), ("Nominal", 70)]) + "\n"
+            b += pad([(bank, 5), ("Cabang Utama", 40), (nominal, 70)]) + "\n\n"
+            b += pad([("Agt 24", 30), ("Sep 24", 40)]) + "\n"
+            b += pad([("1", 32), ("2", 42)]) + "\n"
+            b += "        Kualitas\n\n"
+            b += pad([("No Rekening", 0), ("Kualitas", 50), ("1 - Lancar", 70)]) + "\n"
+            b += pad([("Jenis Garansi", 0), ("Performance Bonds", 30), ("Valuta", 50), ("IDR", 70)]) + "\n"
+            b += pad([("Tanggal Diterbitkan", 0), ("01 Januari 2024", 30), ("Plafon", 50), ("Rp 5.000.000,00", 70)]) + "\n"
+            b += pad([("Tanggal Jatuh Tempo", 0), ("01 Januari 2026", 30), ("Tujuan Garansi", 50), ("Lainnya", 70)]) + "\n"
+            b += pad([("Tanggal Akad Awal", 0), ("01 Januari 2024", 30)]) + "\n"
+            b += pad([("Tanggal Akad Akhir", 0), ("01 Februari 2024", 30), ("Kondisi", 50), (kondisi, 70)]) + "\n"
+            b += "Keterangan\n\nAgunan\n\nPenjamin\n\n"
+            return b
+        }
+        var text = Fixtures.individuText([Fixtures.FIdentity()], [], ringkasan: "Rp 3.000.000,00")
+        text = String(text.dropLast())   // reopen the last page
+        text += "Kredit/Pembiayaan\n\nIrrecovable L/C\n\n"
+        text += garansi("002 - Bank Contoh", "Rp 0,00", "Lunas")
+        text += garansi("003 - Bank Lain", "Rp 3.000.000,00", "Fasilitas Aktif")
+        text += "Surat Berharga\n\nFasilitas Lain\n\u{0C}"
+        let doc = try SLIKEngine.document(fromLayoutText: text, chosen: .individu)
+        XCTAssertEqual(doc.facilities.count, 1)
+        let f = try XCTUnwrap(doc.facilities.first)
+        XCTAssertEqual(f.namaBank, "Bank Lain")
+        XCTAssertEqual(f.outstanding, Decimal(3_000_000))
+        XCTAssertEqual(f.plafond, Decimal(5_000_000))
+        XCTAssertEqual(f.jenisFasilitas, "Garansi Yang Diberikan - Performance Bonds")
+        XCTAssertEqual(f.kegunaan, "Lainnya")
+        XCTAssertNil(f.pricing)
+        XCTAssertEqual(f.tenor, 24)
+        XCTAssertEqual(f.kolTerburuk, 2)
+        XCTAssertEqual(f.kolTerkini, 1)
+        XCTAssertEqual(f.flagRestrukturisasi, "Tidak")
+        XCTAssertEqual(f.tanggalAkadTermuda, ValueParsers.iDebDate("01 Februari 2024"))
+        XCTAssertTrue(f.flags.isEmpty)
+        XCTAssertEqual(CheckEngine.check(doc).sumOutstanding, doc.ringkasan)
+    }
+
     func testGlyphCodecRoundTrip() throws {
         let pages = [PageGlyphs(width: 612, height: 792, glyphs: word("Kondisi", x: 36.123456789, y: 100.5)),
                      PageGlyphs(width: 595, height: 842, glyphs: [])]
