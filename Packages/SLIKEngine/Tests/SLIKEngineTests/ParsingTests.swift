@@ -139,6 +139,40 @@ final class ParsingTests: XCTestCase {
         XCTAssertEqual(facs.ringkasan, Decimal(1_000_000))
     }
 
+    /// Current iDeb PDFs indent section headings; indentation must not hide every facility.
+    func testIndentedFacilitySectionHeadings() throws {
+        let original = Fixtures.individuText([Fixtures.FIdentity()], [Fixtures.FFacility()])
+        let text = original.replacingOccurrences(of: "\nKredit/Pembiayaan\n", with: "\n  Kredit/Pembiayaan\n")
+        let doc = try SLIKEngine.document(fromLayoutText: text, chosen: .individu)
+        XCTAssertEqual(doc.facilities.count, 1)
+        XCTAssertEqual(doc.facilities.first?.outstanding, Decimal(1_000_000))
+    }
+
+    func testMultiPageCollateralIsMappedAndFormattedOnOneLine() throws {
+        let pad = Fixtures.pad
+        var first = Fixtures.FFacility(); first.page = 1
+        var second = Fixtures.FFacility(); second.page = 3
+        var text = Fixtures.individuText([Fixtures.FIdentity()], [first, second], ringkasan: "Rp 2.000.000,00")
+        var agunan = "Agunan\n"
+        agunan += pad([("Jenis Agunan", 5), ("Nilai Agunan", 45), ("Tanggal Update", 75)]) + "\n"
+        agunan += pad([("Tanah", 5), ("Rp 1.000.000,00", 45), ("01 Januari 2026", 75)]) + "\n"
+        agunan += pad([("Nomor Agunan", 0), ("A-1", 30), ("Bukti Kepemilikan", 55), ("NIB-001", 80)]) + "\n"
+        agunan += "\u{0C}"
+        agunan += pad([("Jenis Agunan", 5), ("Nilai Agunan", 45), ("Tanggal Update", 75)]) + "\n"
+        agunan += pad([("Rumah", 5), ("Rp 2.000.000,00", 45), ("01 Januari 2026", 75)]) + "\n"
+        agunan += pad([("Nomor Agunan", 0), ("A-2", 30), ("Bukti Kepemilikan", 55), ("SHM-002", 80)]) + "\n"
+        agunan += pad([("Jenis Agunan", 5), ("Nilai Agunan", 45), ("Tanggal Update", 75)]) + "\n"
+        agunan += pad([("Tanah", 5), ("Rp 1.000.000,00", 45), ("01 Januari 2026", 75)]) + "\n"
+        agunan += pad([("Nomor Agunan", 0), ("A-1", 30), ("Bukti Kepemilikan", 55), ("DUPLIKAT", 80)]) + "\n"
+        agunan += "Penjamin\n\n"
+        text = text.replacingOccurrences(of: "Agunan\nTidak ada\n\n", with: agunan, options: [], range: text.range(of: "Agunan\nTidak ada\n\n"))
+
+        let doc = try SLIKEngine.document(fromLayoutText: text, chosen: .individu)
+        XCTAssertEqual(doc.facilities.count, 2)
+        XCTAssertEqual(doc.facilities[0].jaminan, "Tanah ; NIB-001; Rumah ; SHM-002")
+        XCTAssertNil(doc.facilities[1].jaminan, "collateral must not leak into the next facility")
+    }
+
     func testUnreadableValueIsBlankAndFlagged() throws {
         var f = Fixtures.FFacility()
         f.plafon = "Rp 2.0x0.000,00"

@@ -1,5 +1,6 @@
 // Fills the 16 output columns (PoC Builder.write rules):
-// - active filter: Kondisi = "Fasilitas Aktif"
+// - included conditions: Fasilitas Aktif, Hapus Buku / Dihapusbukukan / Write Off, and Hapus Tagih
+// - every current Kol 5 or last-12-month Kol 5 is included regardless of facility condition
 // - Plafond = Plafon; Outstanding = Baki Debet; Pricing = Suku Bunga/Imbalan
 // - Tanggal Akad Termuda = Tanggal Akad Akhir, falling back to Tanggal Akad Awal (both empty -> flag)
 // - Tenor = months from Tanggal Mulai to Tanggal Jatuh Tempo
@@ -15,10 +16,24 @@ import Foundation
 public enum RulesEngine {
     public static let activeCondition = "Fasilitas Aktif"
 
-    /// Active facilities, each assigned to one identity, with row flags.
+    /// Conditions requested for the recap. Matching is case-insensitive and treats punctuation or
+    /// repeated whitespace as word separators (for example, "Write-Off" matches "write off").
+    public static func includes(condition: String) -> Bool {
+        let words = condition.lowercased().components(separatedBy: CharacterSet.alphanumerics.inverted)
+            .filter { !$0.isEmpty }
+        return [activeCondition.lowercased(), "hapus buku", "dihapusbukukan", "write off", "hapus tagih"]
+            .contains(words.joined(separator: " "))
+    }
+
+    /// Includes requested facility conditions and all current or last-12-month Kol 5 records.
+    public static func includes(_ record: FacilityRecord) -> Bool {
+        includes(condition: record.kondisi) || record.kolTerkini == 5 || record.kolTerburuk == 5
+    }
+
+    /// Facilities matching an inclusion rule, each assigned to one identity, with row flags.
     public static func facilities(from records: [FacilityRecord], identities: [Identity]) -> [Facility] {
         var out: [Facility] = []
-        for r in records where r.kondisi == activeCondition {
+        for r in records where includes(r) {
             let owner = IdentityGrouper.owner(bank: r.bank, identities: identities)
             var flags: [FlagReason] = []
             if r.akadEmpty { flags.append(.akadEmpty) }
@@ -30,7 +45,7 @@ public enum RulesEngine {
                 plafond: r.plafon, outstanding: r.bakiDebet, pricing: r.pricing, kegunaan: r.kegunaan,
                 jenisFasilitas: r.jenis, tanggalAkadTermuda: r.akad, tanggalJatuhTempo: r.jatuhTempo,
                 tenor: r.tenor, kolTerburuk: r.kolTerburuk, kolTerkini: r.kolTerkini,
-                flagRestrukturisasi: r.restrukturisasi, restrukturKe: r.restrukturKe, jaminan: nil, flags: flags))
+                flagRestrukturisasi: r.restrukturisasi, restrukturKe: r.restrukturKe, jaminan: r.jaminan, flags: flags))
         }
         return out
     }

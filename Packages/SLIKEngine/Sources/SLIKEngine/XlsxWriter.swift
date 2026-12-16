@@ -210,6 +210,9 @@ public enum XlsxWriter {
             let P = max(1, doc.pengurus.count), N = max(1, act.count)
             let s0 = build(ws, bh: bh, N: N, P: P)
             ws.widths["H"] = 38; ws.widths["C"] = 34
+            if let longest = act.compactMap(\.jaminan).map(\.count).max(), longest > 0 {
+                ws.widths["P"] = min(255, max(ws.widths["P"] ?? 26, Double(longest + 2)))
+            }
             func txt(_ s: String) -> XValue { .text(s) }
             func setS(_ ref: String, _ v: XValue?) { let (r, c) = XRef.parse(ref); ws.set(r, c, v) }
             setS("D5", txt(idn.nama?.isEmpty == false ? idn.nama! : doc.debtorName))
@@ -236,6 +239,10 @@ public enum XlsxWriter {
                                        f.tenor.map { .int($0) }, f.kolTerburuk.map { .int($0) }, f.kolTerkini.map { .int($0) }, txt(f.flagRestrukturisasi),
                                        f.restrukturKe.map { .int($0) }, f.jaminan.flatMap { $0.isEmpty ? nil : .text($0) }, .int(f.page)]
                 for (j, v) in vals.enumerated() { ws.set(r, 3 + j, v) }
+                if f.jaminan?.isEmpty == false {
+                    // Jaminan is deliberately a single horizontal, semicolon-separated line.
+                    ws.modify(r, 16) { $0.align = XAlign(h: "left", v: "center", wrap: false) }
+                }
                 // Flag highlight (kept in Excel so the row is easy to check), then the edited fill on top.
                 if f.flags.contains(.akadEmpty) && !f.edited.contains(.tanggalAkadTermuda) { ws.modify(r, 9) { $0.fill = flagFill } }
                 if f.flags.contains(where: { $0 != .akadEmpty }) { ws.modify(r, 2) { $0.fill = flagFill } }

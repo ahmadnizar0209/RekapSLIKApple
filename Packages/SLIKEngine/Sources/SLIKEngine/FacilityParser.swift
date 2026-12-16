@@ -1,5 +1,5 @@
-// Reads the facility blocks ("Kredit/Pembiayaan" up to "Agunan"): lender, Baki Debet, fields,
-// Kondisi, the 24-month Kol history, the page number, and the Ringkasan Fasilitas Baki Debet total.
+// Reads facility fields, the 24-month Kol history, and the complete Agunan section. Agunan can span
+// several PDF pages; each item becomes "Jenis Agunan ; Bukti Kepemilikan" in source order.
 // PoC Parser.swift, facility half; patterns unchanged.
 // Also reads "Garansi Yang Diberikan" blocks (bank guarantees): Nominal is the outstanding, Tanggal
 // Diterbitkan starts the tenor, Tujuan Garansi fills Kegunaan, no pricing or restructuring is printed.
@@ -24,6 +24,8 @@ public struct FacilityRecord: Sendable, Hashable {
     public var kolTerkini: Int?
     public var restrukturisasi: String
     public var restrukturKe: Int?
+    /// Agunan items joined on one line for the Jaminan column.
+    public var jaminan: String?
     /// Both contract dates (Akhir and Awal) are empty.
     public var akadEmpty: Bool
     /// A printed value could not be read (left blank).
@@ -38,17 +40,27 @@ public struct ParsedFacilities: Sendable, Hashable {
 }
 
 public enum FacilityParser {
-    static let rxKredit = Rx(#"^Kredit/Pembiayaan\s*\n"#, multiline: true)
+    // Newer iDeb layouts indent section headings by a few spaces. Keep the match anchored to a
+    // complete line, but do not require the heading to start in the first text column.
+    static let rxKredit = Rx(#"^[ \t]*Kredit/Pembiayaan[ \t]*\n"#, multiline: true)
+    static let rxGlobalKredit = Rx(#"(?:^|\x{000C})[ \t]*Kredit/Pembiayaan[ \t]*\n"#, multiline: true)
     static let rxHdr = Rx(#"Pelapor.*\n\s*\n?\s*(\d+ - .+?)\s{2,}(.+?)\s{2,}(Rp [\d.,]+)\s{2,}(.+)"#)
     static let rxRows = Rx(#"^(?:Tunggakan)?\s+((?:\d+\s+\d+\s+){2,}\d+\s+\d+)\s*$"#, multiline: true)
     static let rxBankCode = Rx(#"^\d+ - "#)
     static let rxBaki = Rx(#"^Baki Debet\s+(.+)$"#, multiline: true)
-    static let rxGaransi = Rx(#"^Garansi Yang Diberikan\s*\n"#, multiline: true)
+    static let rxGaransi = Rx(#"^[ \t]*Garansi Yang Diberikan[ \t]*\n"#, multiline: true)
     static let rxGaransiHdr = Rx(#"Nama LJK.*\n\s*\n?\s*(\d+ - .+?)\s{2,}(.+?)\s{2,}(Rp [\d.,]+)"#)
     /// Kol history of a guarantee: one Kol per month (no days-past-due column).
     static let rxGaransiRows = Rx(#"^\s+(\d(?:\s+\d)+)\s*$"#, multiline: true)
     /// Section headers that end a block (the iDeb spells the L/C header "Irrecovable").
-    static let rxNextSection = Rx(#"^(?:Kredit/Pembiayaan|Irre[cv]o[cv]able L/C|Garansi Yang Diberikan|Surat Berharga|Fasilitas Lain)\s*$"#, multiline: true)
+    static let rxNextSection = Rx(#"^[ \t]*(?:Kredit/Pembiayaan|Irre[cv]o[cv]able L/C|Garansi Yang Diberikan|Surat Berharga|Fasilitas Lain(?:nya)?)[ \t]*$"#, multiline: true)
+    /// Same boundary as rxNextSection, but the full document has a form-feed immediately before the
+    /// first line of each new page, which ICU deliberately does not treat as a Unix line separator.
+    static let rxGlobalNextSection = Rx(#"(?:^|\x{000C})[ \t]*(?:Kredit/Pembiayaan|Irre[cv]o[cv]able L/C|Garansi Yang Diberikan|Surat Berharga|Fasilitas Lain(?:nya)?)[ \t]*$"#, multiline: true)
+    static let rxAgunan = Rx(#"^[ \t]*Agunan[ \t]*$"#, multiline: true)
+    static let rxPenjamin = Rx(#"^[ \t]*Penjamin[ \t]*$"#, multiline: true)
+    static let rxAgunanEntry = Rx(#"(?:^|\x{000C})[ \t]*Jenis Agunan[ \t]{2,}Nilai Agunan(?:[ \t]{2,}.*)?$"#, multiline: true)
+    static let rxAgunanType = Rx(#"^[ \t]*(\S(?:.*?\S)?)(?=[ \t]{2,}|[ \t]*$)"#, multiline: true)
 
     /// Text after `start` up to "\nAgunan" or the next section header, whichever comes first.
     static func block(_ pg: NSString, from start: Int) -> NSString {
@@ -61,12 +73,16 @@ public enum FacilityParser {
 
     public static func parse(_ text: String, isCancelled: () -> Bool = { false }) throws -> ParsedFacilities {
         let pages = text.components(separatedBy: "\u{0C}")
+        let jaminan = try collateralValues(text, isCancelled: isCancelled)
+        var creditIndex = 0
         var records: [FacilityRecord] = []
         for (i, pgs) in pages.enumerated() {
             if isCancelled() { throw EngineError.cancelled }
             let pg = pgs as NSString
             for m in rxKredit.finditer(pg) {
-                records.append(record(block(pg, from: m.end), page: i + 1))
+                let value = creditIndex < jaminan.count ? jaminan[creditIndex] : nil
+                records.append(record(block(pg, from: m.end), page: i + 1, jaminan: value))
+                creditIndex += 1
             }
             for m in rxGaransi.finditer(pg) {
                 let blk = block(pg, from: m.end)
@@ -82,7 +98,41 @@ public enum FacilityParser {
         return ParsedFacilities(records: records, ringkasan: ringkasan)
     }
 
-    static func record(_ b: NSString, page: Int) -> FacilityRecord {
+    /// One Jaminan cell per Kredit/Pembiayaan block. The range ends at the next facility section,
+    /// not at a page boundary, because long Agunan lists continue on later pages.
+    static func collateralValues(_ text: String, isCancelled: () -> Bool = { false }) throws -> [String?] {
+        let source = text as NSString
+        let credits = rxGlobalKredit.finditer(source)
+        var result: [String?] = []
+        result.reserveCapacity(credits.count)
+        for credit in credits {
+            if isCancelled() { throw EngineError.cancelled }
+            let end = rxGlobalNextSection.search(source, from: credit.end)?.start ?? source.length
+            let facility = source.substring(with: NSRange(location: credit.end, length: end - credit.end)) as NSString
+            guard let agunan = rxAgunan.search(facility),
+                  let penjamin = rxPenjamin.search(facility, from: agunan.end), penjamin.start > agunan.end else {
+                result.append(nil)
+                continue
+            }
+            let body = facility.substring(with: NSRange(location: agunan.end, length: penjamin.start - agunan.end)) as NSString
+            let headers = rxAgunanEntry.finditer(body)
+            var items: [String] = []
+            var seenNumbers: Set<String> = []
+            for (index, header) in headers.enumerated() {
+                let itemEnd = index + 1 < headers.count ? headers[index + 1].start : body.length
+                let item = body.substring(with: NSRange(location: header.end, length: itemEnd - header.end)) as NSString
+                guard let type = rxAgunanType.search(item)?.gs(1).py_strip, !type.isEmpty else { continue }
+                let number = ValueParsers.field(item, "Nomor Agunan")
+                if !number.isEmpty && !seenNumbers.insert(number).inserted { continue }
+                let proof = ValueParsers.field(item, "Bukti Kepemilikan")
+                items.append(proof.isEmpty ? type : "\(type) ; \(proof)")
+            }
+            result.append(items.isEmpty ? nil : items.joined(separator: "; "))
+        }
+        return result
+    }
+
+    static func record(_ b: NSString, page: Int, jaminan: String? = nil) -> FacilityRecord {
         let field = { (label: String, date: Bool) in ValueParsers.field(b, label, date: date) }
         var unreadable = false, unusual = false
         let hdr = rxHdr.search(b)
@@ -135,6 +185,7 @@ public enum FacilityParser {
             kolTerkini: kn,
             restrukturisasi: (frek == "" || frek == "0") ? "Tidak" : "Ya",
             restrukturKe: rke,
+            jaminan: jaminan,
             akadEmpty: akhir.isEmpty && awal.isEmpty,
             unreadable: unreadable,
             unusual: unusual)
@@ -178,6 +229,7 @@ public enum FacilityParser {
             kolTerkini: kn,
             restrukturisasi: "Tidak",
             restrukturKe: 0,
+            jaminan: nil,
             akadEmpty: akhir.isEmpty && awal.isEmpty,
             unreadable: unreadable,
             unusual: unusual)

@@ -83,6 +83,15 @@ final class XlsxWriterTests: XCTestCase {
         XCTAssertTrue(styles.contains(#"quotePrefix="1""#))
     }
 
+    func testJaminanUsesHorizontalColumnWidthWithoutWrapping() throws {
+        var d = try doc()
+        let jaminan = "Tanah ; NIB-001; Rumah ; SHM-002"
+        d.facilities[0].jaminan = jaminan
+        let sheet = XlsxWriter.layout(d)[0]
+        XCTAssertGreaterThanOrEqual(sheet.widths["P"] ?? 0, Double(jaminan.count + 2))
+        XCTAssertEqual(sheet.style(13, 16).align?.wrap, false)
+    }
+
     func testReadBackDetectsDifference() throws {
         let d = try doc()
         let sheets = XlsxWriter.layout(d)

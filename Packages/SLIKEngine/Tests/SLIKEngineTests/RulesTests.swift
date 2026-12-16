@@ -75,6 +75,41 @@ final class RulesTests: XCTestCase {
         XCTAssertEqual(d.check.sumOutstanding, Decimal(1_500_000))
     }
 
+    func testRequestedFacilityConditionsAreIncluded() throws {
+        var active = F(); active.kondisi = "Fasilitas Aktif"
+        var writtenOff = F(); writtenOff.kondisi = "Hapus Buku"
+        var bookedOff = F(); bookedOff.kondisi = "Dihapusbukukan"
+        var english = F(); english.kondisi = "WRITE-OFF"
+        var uncollectible = F(); uncollectible.kondisi = "hapus tagih"
+        var closed = F(); closed.kondisi = "Lunas"
+        let text = Fixtures.individuText([I()], [active, writtenOff, bookedOff, english, uncollectible, closed],
+                                         ringkasan: "Rp 5.000.000,00")
+        let doc = try SLIKEngine.document(fromLayoutText: text, chosen: .individu)
+        XCTAssertEqual(doc.facilities.count, 5)
+        XCTAssertEqual(doc.check.status, .cocok)
+    }
+
+    func testCurrentOrHistoricalKol5IsIncludedRegardlessOfCondition() throws {
+        func record(current: Int, worst: Int) -> FacilityRecord {
+            FacilityRecord(page: 1, bank: "Bank Contoh", bakiDebet: 1_000_000, kondisi: "Lunas",
+                           plafon: 2_000_000, pricing: nil, kegunaan: "", jenis: "Kredit/Pembiayaan",
+                           akad: nil, jatuhTempo: nil, tenor: nil, kolTerburuk: worst, kolTerkini: current,
+                           restrukturisasi: "Tidak", restrukturKe: 0, jaminan: nil, akadEmpty: false,
+                           unreadable: false, unusual: false)
+        }
+        let currentKol5 = record(current: 5, worst: 1)
+        let historicalKol5 = record(current: 1, worst: 5)
+        let closedWithoutKol5 = record(current: 1, worst: 2)
+
+        XCTAssertTrue(RulesEngine.includes(currentKol5))
+        XCTAssertTrue(RulesEngine.includes(historicalKol5))
+        XCTAssertFalse(RulesEngine.includes(closedWithoutKol5))
+        let included = RulesEngine.facilities(from: [currentKol5, historicalKol5, closedWithoutKol5], identities: [])
+        XCTAssertEqual(included.count, 2)
+        XCTAssertEqual(included.map(\.kolTerkini), [5, 1])
+        XCTAssertEqual(included.map(\.kolTerburuk), [1, 5])
+    }
+
     func testMergeRecomputesTotals() throws {
         let d = try twoIdentityDocument()
         let m = SLIKEngine.merge(d, 0, 1)
