@@ -61,11 +61,12 @@ public final class SLIKEngine: Sendable {
         let ids = IdentityParser.parse(text, business: cls.debtorType == .badanUsaha)
         let facs = try FacilityParser.parse(text, isCancelled: { cancel.isCancelled })
         let identities = IdentityGrouper.group(ids.blocks, type: cls.debtorType)
+        let part = DocumentClassifier.multiPart(text)
         return RekapDocument(debtorType: cls.debtorType, debtorName: ids.debtorName, identities: identities,
                              pengurus: ids.pengurus, facilities: RulesEngine.facilities(from: facs.records, identities: identities),
                              ringkasan: facs.ringkasan,
                              source: SourceInfo(fileName: fileName, pageCount: pageCount, fileSize: fileSize ?? text.utf8.count,
-                                                format: cls.format))
+                                                format: cls.format, part: part?.part, partCount: part?.of))
     }
 
     /// Merges identity `b` into `a`; totals are recomputed from the facilities.

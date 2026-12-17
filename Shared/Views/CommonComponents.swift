@@ -1,4 +1,5 @@
-// Small shared pieces: RS brand mark (= home), debtor type tiles, error card, check chip, progress ring,
+// Small shared pieces: RS brand mark (= home), debtor type tiles, error card, check chip, multi-part notice,
+// progress ring,
 // flag and edited badges, summary tile, file card and the brand panel.
 import SwiftUI
 import SLIKEngine
@@ -127,6 +128,27 @@ struct CheckChip: View {
         case .notAvailable:
             EmptyView()
         }
+    }
+}
+
+/// Warning bar on the review screen for a multi-part iDeb ("bagian ke X dari Y"): the Ringkasan covers every
+/// part, so a difference against this file alone is expected.
+struct MultiPartNotice: View {
+    var part: Int
+    var total: Int
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            Image(systemName: "exclamationmark.triangle")
+            Text(Messages.f("X-166", part, total))
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
+        }
+        .font(.callout)
+        .foregroundStyle(Theme.flag)
+        .padding(.horizontal, 12).padding(.vertical, 8)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: Theme.smallRadius).fill(Theme.flagBackground))
+        .accessibilityElement(children: .combine)
     }
 }
 
