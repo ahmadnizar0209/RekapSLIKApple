@@ -130,6 +130,26 @@ final class MacPlatform: PlatformServices {
         return url
     }
 
+    /// The chosen save folder, kept open to the app from first use until another folder is chosen. The sandbox
+    /// lets Finder show, and Excel open, a file outside the app's container only while the app holds access to
+    /// it, so access is no longer dropped right after the save (that made "Ekspor terakhir" and "Tampilkan di
+    /// Finder" fail with "does not have permission to open").
+    private var accessedFolder: URL?
+
+    @discardableResult
+    private func accessBookmarkedFolder() -> URL? {
+        guard let url = bookmarkedFolder() else {
+            accessedFolder?.stopAccessingSecurityScopedResource()
+            accessedFolder = nil
+            return nil
+        }
+        if accessedFolder?.standardizedFileURL.path != url.standardizedFileURL.path {
+            accessedFolder?.stopAccessingSecurityScopedResource()
+            accessedFolder = url.startAccessingSecurityScopedResource() ? url : nil
+        }
+        return accessedFolder
+    }
+
     var saveFolderDisplayName: String {
         let url = bookmarkedFolder() ?? defaultFolder
         let parent = url.deletingLastPathComponent().lastPathComponent
@@ -139,8 +159,7 @@ final class MacPlatform: PlatformServices {
     func save(_ data: Data, fileName: String) throws(SaveFailure) -> URL {
         let custom = bookmarkedFolder()
         let folder = custom ?? defaultFolder
-        let scoped = custom?.startAccessingSecurityScopedResource() ?? false
-        defer { if scoped { custom?.stopAccessingSecurityScopedResource() } }
+        accessBookmarkedFolder()
         let display = saveFolderDisplayName
         do {
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
@@ -169,10 +188,12 @@ final class MacPlatform: PlatformServices {
         guard panel.runModal() == .OK, let url = panel.url,
               let data = try? url.bookmarkData(options: [.withSecurityScope]) else { return false }
         UserDefaults.standard.set(data, forKey: Self.bookmarkKey)
+        accessBookmarkedFolder()
         return true
     }
 
     func openInSpreadsheet(_ url: URL) {
+        accessBookmarkedFolder()
         let ws = NSWorkspace.shared
         if let excel = ws.urlForApplication(withBundleIdentifier: "com.microsoft.Excel") {
             ws.open([url], withApplicationAt: excel, configuration: NSWorkspace.OpenConfiguration())
@@ -181,7 +202,10 @@ final class MacPlatform: PlatformServices {
         }
     }
 
-    func showInFileBrowser(_ url: URL) { NSWorkspace.shared.activateFileViewerSelecting([url]) }
+    func showInFileBrowser(_ url: URL) {
+        accessBookmarkedFolder()
+        NSWorkspace.shared.activateFileViewerSelecting([url])
+    }
 
     func share(_ url: URL, completion: @escaping @MainActor () -> Void) {
         guard let view = NSApp.keyWindow?.contentView else { completion(); return }
