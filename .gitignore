@@ -1,6 +1,5 @@
-.DS_Store
+DerivedData/
 .build/
-__pycache__/
-*.xlsx
-*.txt.layout
-poc/swift-output/
+xcuserdata/
+*.xcuserstate
+.DS_Store
