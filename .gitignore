@@ -3,3 +3,10 @@ DerivedData/
 xcuserdata/
 *.xcuserstate
 .DS_Store
+__pycache__/
+*.pyc
+poc/answer-key/
+poc/output-preview/
+poc/swift-output/
+poc/swift-b-output/
+AppStoreScreenshots/ReviewSample/
