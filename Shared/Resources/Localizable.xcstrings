@@ -3766,6 +3766,23 @@
           }
         }
       }
+    },
+    "X-166" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This iDeb is part %1$lld of %2$lld. The Ringkasan covers every part, so a difference against this file alone is expected."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iDeb ini bagian %1$lld dari %2$lld. Ringkasan Fasilitas mencakup seluruh bagian, jadi selisih dengan total file ini wajar."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

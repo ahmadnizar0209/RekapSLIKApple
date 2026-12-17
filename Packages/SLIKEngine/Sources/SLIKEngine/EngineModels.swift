@@ -24,9 +24,17 @@ public struct SourceInfo: Sendable, Hashable {
     public var pageCount: Int
     public var fileSize: Int
     public var format: IDebFormat
-    public init(fileName: String, pageCount: Int, fileSize: Int, format: IDebFormat) {
+    /// Part number from the footer "bagian ke X dari Y" (nil when the iDeb has no such footer).
+    public var part: Int?
+    /// Number of parts from that footer (Y).
+    public var partCount: Int?
+    public init(fileName: String, pageCount: Int, fileSize: Int, format: IDebFormat, part: Int? = nil, partCount: Int? = nil) {
         self.fileName = fileName; self.pageCount = pageCount; self.fileSize = fileSize; self.format = format
+        self.part = part; self.partCount = partCount
     }
+    /// The iDeb is one part of a larger report ("bagian ke X dari Y" with Y > 1). Its Ringkasan Fasilitas
+    /// covers every part, so a difference against this file's facilities is expected.
+    public var isMultiPart: Bool { (partCount ?? 1) > 1 }
 }
 
 /// One identity (one Excel sheet). Rule D3-3 decides when two identity blocks are the same identity.

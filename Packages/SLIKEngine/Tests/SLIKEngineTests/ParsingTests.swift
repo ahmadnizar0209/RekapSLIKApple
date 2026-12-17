@@ -148,6 +148,52 @@ final class ParsingTests: XCTestCase {
         XCTAssertEqual(doc.facilities.first?.outstanding, Decimal(1_000_000))
     }
 
+    func testMultiPartFooterIsDetected() {
+        let a = DocumentClassifier.multiPart("Halaman 3 dari 9      Bagian ke 1 dari 2")
+        XCTAssertEqual(a?.part, 1)
+        XCTAssertEqual(a?.of, 2)
+        let b = DocumentClassifier.multiPart("BAGIAN KE 12 DARI 12")
+        XCTAssertEqual(b?.part, 12)
+        XCTAssertEqual(b?.of, 12)
+        XCTAssertNil(DocumentClassifier.multiPart("Halaman 1 dari 2"), "a page counter is not a part")
+        XCTAssertNil(DocumentClassifier.multiPart("bagian ke 123 dari 5"), "1-2 digit numbers only")
+        XCTAssertNil(DocumentClassifier.multiPart("bagian ke 3 dari 2"), "part after the last one is ignored")
+        XCTAssertNil(DocumentClassifier.multiPart("subbagian ke 1 dari 2"))
+    }
+
+    func testMultiPartIDebIsMarkedAndFooterStaysOutOfJaminan() throws {
+        let pad = Fixtures.pad
+        var first = Fixtures.FFacility(); first.page = 1
+        var second = Fixtures.FFacility(); second.page = 3
+        var text = Fixtures.individuText([Fixtures.FIdentity()], [first, second], ringkasan: "Rp 2.000.000,00")
+        let footer = pad([("Halaman 1 dari 3", 0), ("bagian ke 2 dari 3", 60)]) + "\n"
+        var agunan = "Agunan\n"
+        agunan += pad([("Jenis Agunan", 5), ("Nilai Agunan", 45), ("Tanggal Update", 75)]) + "\n"
+        agunan += pad([("Tanah", 5), ("Rp 1.000.000,00", 45), ("01 Januari 2026", 75)]) + "\n"
+        agunan += pad([("Nomor Agunan", 0), ("A-1", 30), ("Bukti Kepemilikan", 55), ("NIB-001", 80)]) + "\n"
+        agunan += footer + "\u{0C}"
+        agunan += pad([("Jenis Agunan", 5), ("Nilai Agunan", 45), ("Tanggal Update", 75)]) + "\n"
+        agunan += pad([("Rumah", 5), ("Rp 2.000.000,00", 45), ("01 Januari 2026", 75)]) + "\n"
+        agunan += pad([("Nomor Agunan", 0), ("A-2", 30), ("Bukti Kepemilikan", 55), ("SHM-002", 80)]) + "\n"
+        agunan += "Penjamin\n\n"
+        text = text.replacingOccurrences(of: "Agunan\nTidak ada\n\n", with: agunan, options: [], range: text.range(of: "Agunan\nTidak ada\n\n"))
+
+        let doc = try SLIKEngine.document(fromLayoutText: text, chosen: .individu)
+        XCTAssertTrue(doc.source.isMultiPart)
+        XCTAssertEqual(doc.source.part, 2)
+        XCTAssertEqual(doc.source.partCount, 3)
+        XCTAssertEqual(doc.facilities[0].jaminan, "Tanah ; NIB-001; Rumah ; SHM-002", "the part footer must not reach Jaminan")
+    }
+
+    func testSingleFileIDebIsNotMultiPart() throws {
+        let text = Fixtures.individuText([Fixtures.FIdentity()], [Fixtures.FFacility()])
+        let doc = try SLIKEngine.document(fromLayoutText: text, chosen: .individu)
+        XCTAssertFalse(doc.source.isMultiPart)
+        XCTAssertNil(doc.source.partCount)
+        let oneOfOne = try SLIKEngine.document(fromLayoutText: text + "bagian ke 1 dari 1\n", chosen: .individu)
+        XCTAssertFalse(oneOfOne.source.isMultiPart, "1 of 1 is a complete iDeb")
+    }
+
     func testMultiPageCollateralIsMappedAndFormattedOnOneLine() throws {
         let pad = Fixtures.pad
         var first = Fixtures.FFacility(); first.page = 1

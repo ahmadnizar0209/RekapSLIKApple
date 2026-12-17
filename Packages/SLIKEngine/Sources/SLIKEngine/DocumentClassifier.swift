@@ -38,6 +38,18 @@ public enum DocumentClassifier {
         return head.contains("Nama Debitur") && head.contains("Bentuk BU") ? .badanUsaha : .individu
     }
 
+    /// Footer of a report split into several files: "bagian ke 1 dari 2" (any case, 1-2 digit numbers).
+    static let rxPart = Rx(#"(?i)\bbagian[ \t]+ke[ \t]+(\d{1,2})[ \t]+dari[ \t]+(\d{1,2})(?!\d)"#)
+
+    /// Part X and total Y from the first valid "bagian ke X dari Y" footer (1 <= X <= Y), else nil.
+    public static func multiPart(_ text: String) -> (part: Int, of: Int)? {
+        for m in rxPart.finditer(text as NSString) {
+            guard let x = Int(m.gs(1)), let y = Int(m.gs(2)), x >= 1, y >= 1, x <= y else { continue }
+            return (x, y)
+        }
+        return nil
+    }
+
     /// Letter (612 x 792 pt) or A4 (595 x 842 pt), either orientation, 6 pt tolerance.
     public static func format(of page: PageGlyphs?) -> IDebFormat {
         guard let p = page else { return .other }

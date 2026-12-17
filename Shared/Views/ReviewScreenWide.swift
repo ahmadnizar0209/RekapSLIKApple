@@ -11,6 +11,7 @@ struct ReviewScreenWide: View {
         let vm = env.review!
         VStack(spacing: 14) {
             topBar(vm)
+            if let mp = vm.multiPart { MultiPartNotice(part: mp.part, total: mp.total) }
             tiles(vm)
             HStack(alignment: .top, spacing: 14) {
                 tableCard(vm)

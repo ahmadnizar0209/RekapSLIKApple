@@ -17,6 +17,10 @@ struct ReviewScreenCompact: View {
         VStack(spacing: 0) {
             header(vm)
             tabs(vm)
+            if let mp = vm.multiPart {
+                MultiPartNotice(part: mp.part, total: mp.total)
+                    .padding(.horizontal, 16).padding(.top, 10)
+            }
             ScrollView {
                 LazyVStack(spacing: 10) {
                     switch tab {

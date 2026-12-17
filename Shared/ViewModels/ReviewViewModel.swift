@@ -63,6 +63,11 @@ final class ReviewViewModel {
     var facilities: [Facility] { document?.facilities(of: selectedIdentity) ?? [] }
     var summary: IdentitySummary? { document?.summary(of: selectedIdentity) }
     var check: CheckResult? { document?.check }
+    /// Part X of Y when the iDeb footer says "bagian ke X dari Y" with Y > 1 (notice only; files are not merged).
+    var multiPart: (part: Int, total: Int)? {
+        guard let src = document?.source, src.isMultiPart, let y = src.partCount else { return nil }
+        return (src.part ?? 1, y)
+    }
     var openFlagCount: Int { document?.openFlagCount ?? 0 }
     var title: String { document?.name(of: selectedIdentity) ?? "" }
     var selectedFacility: Facility? { document?.facilities.first { $0.id == selectedFacilityID } }
